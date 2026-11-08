@@ -14,7 +14,7 @@ BENCH=/gpfs/home2/vnedungadi/AgML-CY-Bench-Modeling
 ROOT=/projects/prjs1788/tnp-crop
 MODELS=${MODELS:-"lightgbm random_forest lstm_lf transformer_lf"}
 SBATCH=${SBATCH:-sbatch}
-if [ "${PILOT:-0}" = 1 ]; then NAME=exp_10_pilot; HP_TRIALS=2; REPS=2; ARRAY=12-12; else NAME=exp_10_supervised_baselines; HP_TRIALS=${HP_TRIALS:-30}; REPS=${REPS:-5}; ARRAY=0-17; fi
+if [ "${PILOT:-0}" = 1 ]; then NAME=exp_10_pilot; HP_TRIALS=${HP_TRIALS:-2}; REPS=${REPS:-2}; ARRAY=${PILOT_ARRAY:-12-12}; else NAME=exp_10_supervised_baselines; HP_TRIALS=${HP_TRIALS:-30}; REPS=${REPS:-5}; ARRAY=0-17; fi
 LOGS=$REPO/slurm_logs/$NAME; OUT=$ROOT/cybench_output/$NAME
 [ "$SBATCH" = sbatch ] && mkdir -p "$LOGS" "$OUT"   # array index 12 = HR (COUNTRIES_ALL in run_supervised_baseline.sh)
 
