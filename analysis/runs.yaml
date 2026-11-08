@@ -36,3 +36,9 @@ scm_control_loguniform:
   {label: "SCM control (log-uniform shapes)", experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", color: "#f2c9a0"}
 irrigation_map_tsum:
   {label: "+ TSUM + irrigation map", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+tabicl_default_ens8:
+  {label: "TabICL default (8 estimators)", experiment: exp_9_ensemble8, setting: "tabicl:tabicl_default_ens8", color: "#7a7a7a"}
+scm_control_ens8:
+  {label: "SCM control (8 estimators)", experiment: exp_9_ensemble8, setting: "tabicl_wofost:scm", color: "#f2c9a0"}
+final_model_ens8:
+  {label: "Final model: log-uniform + TSUM + irrigation map (8 estimators)", experiment: exp_9_ensemble8, setting: "tabicl_wofost:wofost", color: "#2a78d6"}

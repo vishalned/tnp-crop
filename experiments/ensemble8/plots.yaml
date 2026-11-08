@@ -1,0 +1,7 @@
+- file: ensemble8.png
+  title: "CY-Bench walk-forward, 18 European maize countries, 8-estimator test-time ensemble (mean over 3 pretraining seeds)"
+  seed: mean
+  errorbars: true
+  metrics: [nrmse, r2, anomaly_r, temporal_r]
+  figsize: [16, 13]
+  runs: [tabicl_default_ens8, scm_control_ens8, final_model_ens8]
