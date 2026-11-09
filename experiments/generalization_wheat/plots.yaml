@@ -1,0 +1,13 @@
+- file: wheat.png
+  title: "Generalisation to wheat: CY-Bench walk-forward, 17 European countries (our model pretrained on maize simulations, no wheat pretraining)"
+  seed: mean
+  errorbars: true
+  metrics: [nrmse, r2, anomaly_r, temporal_r]
+  figsize: [16, 13]
+  runs:
+    - {use: lightgbm_tuned, experiment: exp_12_wheat_baselines}
+    - {use: random_forest_tuned, experiment: exp_12_wheat_baselines}
+    - {use: lstm_tuned, experiment: exp_12_wheat_baselines}
+    - {use: transformer_tuned, experiment: exp_12_wheat_baselines}
+    - {use: tabicl_default, experiment: exp_12_wheat}
+    - {use: irrigation_map_tsum, experiment: exp_12_wheat, label: "Our model: log-uniform + TSUM + irrigation map"}

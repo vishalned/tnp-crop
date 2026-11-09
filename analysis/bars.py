@@ -41,8 +41,6 @@ def values(runs: pd.DataFrame, experiment: str, setting: str, seed="mean") -> pd
     g = d.groupby("country")
     out = g[list(METRICS)].mean()
     out["n_region_years"] = g.n_region_years.first()
-    if len(out) != 18:
-        raise ValueError(f"{experiment} / {setting}: {len(out)} countries, expected 18")
     return out
 
 
@@ -62,6 +60,9 @@ def draw(entries: list, path: str, title: str, weighted: bool = False, figsize=(
     """entries: [{"label", "color", "values", "std" (optional: seed_std)}]; one row of bars per metric (two by default). Returns the mean (and
     weighted mean) of each run. ylim={metric: [lo, hi]}: clip that panel's axis; a bar beyond it is cut and its value printed at the edge. errorbars=True: a line of +-1 std over the pretraining seeds on each bar of a run with seeds (not in the weighted group)."""
     countries = sorted(entries[0]["values"].index)
+    for e in entries:  # every run of a plot must cover the same countries
+        if sorted(e["values"].index) != countries:
+            raise ValueError(f"{e['label']}: countries {sorted(e['values'].index)} differ from {countries}")
     summary = []
     for e in entries:
         v = e["values"].loc[countries]
