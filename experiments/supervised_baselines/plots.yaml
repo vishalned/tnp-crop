@@ -1,0 +1,13 @@
+- file: supervised_baselines.png
+  title: "CY-Bench walk-forward, 18 European maize countries: tuned supervised baselines vs TabICL and our model (single pass)"
+  seed: mean
+  errorbars: true
+  metrics: [nrmse, r2, anomaly_r, temporal_r]
+  figsize: [16, 13]
+  runs:
+    - lightgbm_tuned
+    - random_forest_tuned
+    - lstm_tuned
+    - transformer_tuned
+    - tabicl_default
+    - {use: irrigation_map_tsum, label: "Our model: log-uniform + TSUM + irrigation map"}

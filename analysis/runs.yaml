@@ -42,3 +42,11 @@ scm_control_ens8:
   {label: "SCM control (8 estimators)", experiment: exp_9_ensemble8, setting: "tabicl_wofost:scm", color: "#f2c9a0"}
 final_model_ens8:
   {label: "Final model: log-uniform + TSUM + irrigation map (8 estimators)", experiment: exp_9_ensemble8, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+lightgbm_tuned:
+  {label: "LightGBM (tuned)", experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#8c564b"}
+random_forest_tuned:
+  {label: "Random forest (tuned)", experiment: exp_10_supervised_baselines, setting: "random_forest:tuned", color: "#bcbd22"}
+lstm_tuned:
+  {label: "LSTM (tuned)", experiment: exp_10_supervised_baselines, setting: "lstm_lf:tuned", color: "#9467bd"}
+transformer_tuned:
+  {label: "Transformer (tuned)", experiment: exp_10_supervised_baselines, setting: "transformer_lf:tuned", color: "#e377c2"}
