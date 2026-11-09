@@ -1,10 +1,14 @@
 - file: supervised_baselines.png
-  title: "CY-Bench walk-forward, 18 European maize countries: tuned supervised baselines vs TabICL and our model (single pass)"
+  title: "CY-Bench walk-forward, 18 European maize countries: statistical, process-based and tuned supervised baselines vs TabICL and our model (single pass)"
   seed: mean
   errorbars: true
   metrics: [nrmse, r2, anomaly_r, temporal_r]
-  figsize: [16, 13]
+  figsize: [19, 13]
+  ylim: {nrmse: [0, 0.6], r2: [-3.5, 1]}   # uncalibrated WOFOST is far outside; its clipped bars carry their value
   runs:
+    - average_yield
+    - lpjml_bc
+    - wofost_uncalibrated
     - lightgbm_tuned
     - random_forest_tuned
     - lstm_tuned

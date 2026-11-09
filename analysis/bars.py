@@ -58,9 +58,9 @@ def seed_std(runs: pd.DataFrame, experiment: str, setting: str):
 
 
 def draw(entries: list, path: str, title: str, weighted: bool = False, figsize=(16, 7.8), title_size=None,
-         metrics=("nrmse", "anomaly_r"), errorbars: bool = False) -> pd.DataFrame:
+         metrics=("nrmse", "anomaly_r"), errorbars: bool = False, ylim: dict = None) -> pd.DataFrame:
     """entries: [{"label", "color", "values", "std" (optional: seed_std)}]; one row of bars per metric (two by default). Returns the mean (and
-    weighted mean) of each run. errorbars=True: a line of +-1 std over the pretraining seeds on each bar of a run with seeds (not in the weighted group)."""
+    weighted mean) of each run. ylim={metric: [lo, hi]}: clip that panel's axis; a bar beyond it is cut and its value printed at the edge. errorbars=True: a line of +-1 std over the pretraining seeds on each bar of a run with seeds (not in the weighted group)."""
     countries = sorted(entries[0]["values"].index)
     summary = []
     for e in entries:
@@ -95,6 +95,14 @@ def draw(entries: list, path: str, title: str, weighted: bool = False, figsize=(
             for p, val, er in zip(pos[-n_groups:], v[-n_groups:], err[-n_groups:]):  # the numbers on the mean group(s)
                 off = offset if not weighted else offset * (1 if val >= 0 else -2.5)
                 ax.text(p, val + off + (er if val >= 0 else -er), f"{val:.3f}", ha="center", fontsize=5.5 if weighted else 6, rotation=90)
+        if ylim and metric in ylim:
+            lo, hi = ylim[metric]
+            ax.set_ylim(lo, hi)
+            for i, e in enumerate(entries):  # bars beyond the axis: cut, with their value at the edge
+                vals = e["values"].loc[countries, metric].tolist()
+                for p, val in zip((x + (i - (n - 1) / 2) * w)[:len(countries)], vals):
+                    if val < lo or val > hi:
+                        ax.text(p, lo if val < lo else hi, f"{val:.1f}", ha="center", va="bottom" if val < lo else "top", fontsize=5, rotation=90, color="#444444")
         ax.axvline(len(countries) - 0.3, color="k", lw=0.7, ls=":")
         ax.axhline(0, color="k", lw=0.6)
         ax.set_ylabel(ylabel)

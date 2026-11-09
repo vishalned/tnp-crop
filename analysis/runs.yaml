@@ -50,3 +50,9 @@ lstm_tuned:
   {label: "LSTM (tuned)", experiment: exp_10_supervised_baselines, setting: "lstm_lf:tuned", color: "#9467bd"}
 transformer_tuned:
   {label: "Transformer (tuned)", experiment: exp_10_supervised_baselines, setting: "transformer_lf:tuned", color: "#e377c2"}
+average_yield:
+  {label: "Average yield (statistical baseline)", experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#17becf"}
+lpjml_bc:
+  {label: "LPJmL, bias-corrected (process-based, CY-Bench)", experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#2ca02c"}
+wofost_uncalibrated:
+  {label: "WOFOST, uncalibrated (our simulations)", experiment: wofost_baseline, setting: "wofost:raw_eu_grid_dense", color: "#d62728"}
