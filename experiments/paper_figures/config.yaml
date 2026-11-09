@@ -19,6 +19,7 @@ metrics:
 # colours: our model is blue, the controls and baselines other hues (validated with the dataviz skill's validate_palette.js, light mode)
 models:
   mean_baseline:  {label: "Average\nyield",   experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}   # = the benchmark's statistical baseline; use setting trend:dashboard for the trend
+  random_forest:  {label: "Random forest\n(tuned)", experiment: exp_10_supervised_baselines, setting: "random_forest:tuned", color: "#e87ba4"}
   lightgbm:       {label: "LightGBM\n(tuned)", experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#6250d6"}
   lpjml:          {label: "LPJmL\n(process)",  experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#eda100"}
   tabicl_default: {label: "TabICL\n(default)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single", color: "#1baf7a"}
@@ -39,8 +40,10 @@ country_codes: {Austria: AT, Belgium: BE, Bulgaria: BG, Croatia: HR, "Czech Repu
                 Lithuania: LT, Netherlands: NL, Poland: PL, Romania: RO, Slovakia: SK, Spain: ES, Sweden: SE}
 
 figures:
-  # RQ1.1: do supervised and process-based models beat the statistical baseline, and where does default TabICL stand? (reference: average yield)
-  rq1_1: {kind: bars, reference: mean_baseline, methods: [lightgbm, lpjml, tabicl_default], metrics: [nrmse, anomaly_r], countries: eu}
+  # RQ1.1: how do the supervised, process-based, TabICL and our models compare with the statistical baseline? (reference: average yield)
+  # (one figure with everything: random forest, LightGBM, LPJmL, default TabICL and our model; `labels` renames a model in this figure only)
+  rq1_1: {kind: bars, reference: mean_baseline, methods: [random_forest, lightgbm, lpjml, tabicl_default, final], metrics: [nrmse, anomaly_r], countries: eu,
+          labels: {final: "Ours"}, panel_size: [4.3, 2.3]}
   # RQ1.2: is the crop-model prior useful? (reference: default TabICL)
   rq1_2: {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: eu}
   # RQ2: which component of the prior adds what? cumulative staircase from default TabICL to our model

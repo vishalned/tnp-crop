@@ -298,7 +298,12 @@ def main(only=()):
         if "kind" not in fc or (only and name not in only):
             continue
         print(name)
-        KINDS[fc["kind"]](cfg, runs, name, copy.deepcopy(fc))
+        c = copy.deepcopy(cfg)
+        for k, label in fc.get("labels", {}).items():      # per-figure label overrides
+            c["models"][k]["label"] = label
+        if "panel_size" in fc:
+            c["style"]["panel_size"] = fc["panel_size"]
+        KINDS[fc["kind"]](c, runs, name, copy.deepcopy(fc))
 
 
 if __name__ == "__main__":
