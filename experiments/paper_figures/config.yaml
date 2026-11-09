@@ -1,0 +1,59 @@
+# Paper figures: everything you may want to change is here (runs, colours, labels, countries, which figure shows what).
+# Draw them with:  uv run python -m experiments.paper_figures.make_figures [name ...]      (all figures if no name is given)
+# Data: results/runs.csv (per country, setting and seed; built by analysis/collect_results.py). Output: experiments/paper_figures/figures/<name>.{png,pdf}
+# and <name>.csv (the plotted numbers).
+
+output_dir: experiments/paper_figures/figures
+formats: [png, pdf]
+style: {font_size: 7.5, panel_size: [3.0, 2.3], dpi: 300}
+
+# the two metrics, both oriented so that higher = better, relative to a reference run:
+#   reduction: 100 * (1 - metric / metric_reference)   (NRMSE)        delta: metric - metric_reference   (anomaly r)
+# per seed: the mean over the countries first, then the relative value; bars show the mean over seeds, lines +-1 std over seeds (sample std).
+metrics:
+  nrmse: {label: "NRMSE reduction (%)", column: nrmse, mode: reduction, fmt: "{:+.1f}"}
+  anomaly_r: {label: "Δ anomaly r", column: anomaly_r, mode: delta, fmt: "{:+.3f}"}
+  r2: {label: "Δ R²", column: r2, mode: delta, fmt: "{:+.2f}"}
+  temporal_r: {label: "Δ temporal r", column: temporal_r, mode: delta, fmt: "{:+.2f}"}
+
+# colours: our model is blue, the controls and baselines other hues (validated with the dataviz skill's validate_palette.js, light mode)
+models:
+  mean_baseline:  {label: "Average\nyield",   experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}   # = the benchmark's statistical baseline; use setting trend:dashboard for the trend
+  lightgbm:       {label: "LightGBM\n(tuned)", experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#6250d6"}
+  lpjml:          {label: "LPJmL\n(process)",  experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#eda100"}
+  tabicl_default: {label: "TabICL\n(default)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single", color: "#1baf7a"}
+  scm_control:    {label: "SCM\ncontrol",      experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", color: "#eb6834"}
+  final:          {label: "Our model",         experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+
+# the ladder (rq2): components added one after the other, each a pretraining run; colours = one blue, light -> our model
+ladder:
+  reference: tabicl_default
+  steps:
+    - {label: "+ WOFOST\nprior", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl_wofost:wofost", color: "#c4daf4"}
+    - {label: "+ log-uniform\npoints", experiment: exp_2a_loguniform_points, setting: "tabicl_wofost:wofost", color: "#8fbbea"}
+    - {label: "+ cultivar\nvariation", experiment: exp_7_cultivar_tsum, setting: "tabicl_wofost:wofost", color: "#5a9be0"}
+    - {label: "+ irrigation\nmap", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+
+countries_eu: [AT, BE, BG, CZ, DE, DK, EL, ES, FR, HR, HU, IT, LT, NL, PL, RO, SE, SK]   # a run missing some of them: the figure uses the countries all its runs have
+country_codes: {Austria: AT, Belgium: BE, Bulgaria: BG, Croatia: HR, "Czech Republic": CZ, Czechia: CZ, Denmark: DK, France: FR, Germany: DE, Greece: EL, Hungary: HU, Italy: IT,
+                Lithuania: LT, Netherlands: NL, Poland: PL, Romania: RO, Slovakia: SK, Spain: ES, Sweden: SE}
+
+figures:
+  # RQ1.1: do supervised and process-based models beat the statistical baseline, and where does default TabICL stand? (reference: average yield)
+  rq1_1: {kind: bars, reference: mean_baseline, methods: [lightgbm, lpjml, tabicl_default], metrics: [nrmse, anomaly_r], countries: eu}
+  # RQ1.2: is the crop-model prior useful? (reference: default TabICL)
+  rq1_2: {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: eu}
+  # RQ2: which component of the prior adds what? cumulative staircase from default TabICL to our model
+  rq2: {kind: ladder, metrics: [nrmse, anomaly_r], countries: eu, show_scm_control: false}
+  # RQ3: where do the gains come from? one dot per country; y = final model - default TabICL
+  rq3:      {kind: scatter, gain_metric: anomaly_r, countries: eu, irrigation_share: irrigated,   # irrigated: share of the country's locations simulated as irrigated; irrigated_share: mean MIRCA area share
+             x: [{name: irrigation, label: "Irrigated locations (%)"}, {name: simulator_skill, label: "Raw WOFOST anomaly r"}]}
+  rq3_nrmse: {kind: scatter, gain_metric: nrmse, countries: eu, irrigation_share: irrigated,
+             x: [{name: irrigation, label: "Irrigated locations (%)"}, {name: simulator_skill, label: "Raw WOFOST anomaly r"}]}
+  simulator_skill: {experiment: wofost_baseline, setting: "wofost:raw_eu_grid_dense", column: anomaly_r}   # the uncalibrated WOFOST baseline per country
+
+  # generalisation (RQ1.2 again): runs that exist are drawn, a missing run (e.g. no SCM control) is skipped; one bar per country (sorted) + the mean
+  gen_regions: {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: [US, SN, ZA], layout: per_country,
+                experiments: {tabicl_default: exp_11_new_regions, scm_control: exp_11_new_regions, final: exp_11_new_regions}}
+  gen_wheat:   {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: eu, layout: per_country,
+                experiments: {tabicl_default: exp_12_wheat, scm_control: exp_12_wheat, final: exp_12_wheat}}

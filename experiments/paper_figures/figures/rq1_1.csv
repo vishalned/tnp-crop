@@ -1,0 +1,7 @@
+figure,metric,method,value,std_over_seeds,n_countries,n_seeds
+rq1_1,nrmse,lightgbm,15.29130988843928,0.6697343244135879,18,3
+rq1_1,nrmse,lpjml,-3.570390574347737,,18,1
+rq1_1,nrmse,tabicl_default,13.816025397393183,,18,1
+rq1_1,anomaly_r,lightgbm,0.24819149999999998,0.0053671523635748725,18,3
+rq1_1,anomaly_r,lpjml,0.36748888888888886,,18,1
+rq1_1,anomaly_r,tabicl_default,0.39122883333333325,,18,1

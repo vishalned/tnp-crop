@@ -1,0 +1,9 @@
+figure,metric,method,country,value,std_over_seeds
+gen_regions,nrmse,final,US,-1.9121095227289924,0.549820706207587
+gen_regions,nrmse,final,SN,-3.7260858163067794,1.52649802706505
+gen_regions,nrmse,final,ZA,-5.749289780128838,0.9517822526127696
+gen_regions,nrmse,final,mean,-3.7821522007116304,0.975506419229655
+gen_regions,anomaly_r,final,ZA,0.06942866666666665,0.00216478459282519
+gen_regions,anomaly_r,final,US,-0.06090466666666667,0.003887419752655144
+gen_regions,anomaly_r,final,SN,-0.1272063333333333,0.00982643121043104
+gen_regions,anomaly_r,final,mean,-0.03956077777777778,0.00326148271212366
