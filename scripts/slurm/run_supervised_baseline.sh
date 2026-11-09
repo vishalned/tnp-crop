@@ -6,7 +6,7 @@
 #   2. walk-forward with that configuration frozen: one fit per forecast year (2017-2021) and per repetition (REPS = 5 seeds, 42..46).
 # Models: lightgbm, random_forest (pandas, feature_design features, CPU), lstm_lf, transformer_lf (torch, daily sequences, GPU).
 # Submitted per model as an array over the countries by submit_supervised_baselines.sh. Settings (--export): MODEL, NAME, TAG, HP_TRIALS, REPS, EXCLUDE;
-# the country is COUNTRIES[SLURM_ARRAY_TASK_ID] (or COUNTRY).
+# the country is the SLURM_ARRAY_TASK_ID-th of COUNTRY_LIST (default: the 18 European countries; or COUNTRY); CROP (default maize).
 
 #SBATCH --job-name=supervised-baseline
 #SBATCH --output=/gpfs/home2/vnedungadi/tnp-crop/slurm_logs/supervised-baseline_%A_%a.out
@@ -16,10 +16,10 @@ set -euo pipefail
 source /home/vnedungadi/AgML-CY-Bench-Modeling/cybench/runs/tabicl_wofost/env.sh
 cd "$BENCH_DIR"
 
-COUNTRIES_ALL=(NL FR DE PL ES IT AT BE BG CZ DK EL HR HU LT RO SE SK)   # europe.yaml
+COUNTRIES_ALL=(${COUNTRY_LIST:-NL FR DE PL ES IT AT BE BG CZ DK EL HR HU LT RO SE SK})   # default: europe.yaml; COUNTRY_LIST="US SN ZA" for other regions
 COUNTRY=${COUNTRY:-${COUNTRIES_ALL[${SLURM_ARRAY_TASK_ID:?COUNTRY or an array task}]}}
 MODEL=${MODEL:?lightgbm | random_forest | lstm_lf | transformer_lf}
-CROP=maize; HORIZON=eos
+CROP=${CROP:-maize}; HORIZON=eos
 NAME=${NAME:-exp_10_supervised_baselines}
 TAG=${TAG:-tuned}
 HP_TRIALS=${HP_TRIALS:-30}
