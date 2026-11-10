@@ -60,7 +60,7 @@ figures:
     models:
       - {label: "Ours", color: "#2a78d6", parts: [final_seed0, final_seed1, final_seed2]}
       - {label: "TabICL (default)", color: "#1baf7a", parts: [default_tabicl]}
-      - {label: "Permuted-yields pretraining", color: "#eb6834", parts: [permuted]}
+      - {label: "Permuted-yields control (earlier table, 1 seed)", color: "#eb6834", parts: [permuted]}
     group_labels: {static: "static (coords, soil, calendar)", fpar: "fPAR", cum_fpar: "cum. fPAR", ssm: "topsoil moisture", rsm: "root-zone moisture", cum_gdd: "cum. GDD",
                    gdd: "GDD", tavg: "T mean", tmin: "T min", tmax: "T max", rad: "radiation", prec: "precipitation", cum_prec: "cum. precipitation",
                    cwb: "water balance", cum_cwb: "cum. water balance", et0: "ET0"}
