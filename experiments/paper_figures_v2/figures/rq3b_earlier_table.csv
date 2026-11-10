@@ -1,0 +1,9 @@
+figure,metric,method,value,std_over_seeds,n_countries,n_seeds
+rq3b_earlier_table,nrmse,scm_control,-0.6161212558590626,0.9137099335617911,18,3
+rq3b_earlier_table,nrmse,loguniform,2.4797209524894246,1.2821908291789657,18,3
+rq3b_earlier_table,nrmse,permuted_old,-12.62476578650209,,18,1
+rq3b_earlier_table,nrmse,final,6.42422689117268,0.6417623510607746,18,3
+rq3b_earlier_table,anomaly_r,scm_control,-0.04526125925925917,0.01906833992960007,18,3
+rq3b_earlier_table,anomaly_r,loguniform,0.06252900000000002,0.01233832766158234,18,3
+rq3b_earlier_table,anomaly_r,permuted_old,-0.2767080555555555,,18,1
+rq3b_earlier_table,anomaly_r,final,0.09531212962962969,0.010858400709596473,18,3

@@ -26,7 +26,7 @@ models:
   scm_control:    {label: "SCM\ncontrol",         experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", color: "#eb6834"}
   loguniform:     {label: "Log-uniform\n(real yields)", experiment: exp_2a_loguniform_points, setting: "tabicl_wofost:wofost", color: "#8fbbea"}
   permuted_old:   {label: "Permuted yields\n(1 seed)", experiment: sanity_permuted_yields, setting: "tabicl_wofost:wofost", color: "#d9609a"}
-  permuted_yields: {label: "Permuted\nyields", experiment: exp_13_permuted_yields_final, setting: "tabicl_wofost:wofost", color: "#d9609a"}
+  permuted_yields: {label: "Permuted yields\n(3 seeds)", experiment: exp_13_permuted_yields_final, setting: "tabicl_wofost:wofost", color: "#d9609a"}
   final:          {label: "Ours",                 experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
 
 groups:                       # the order and grouping of the models in rq1a / rq1b
@@ -71,7 +71,9 @@ figures:
   # RQ3b: sanity test, mean performance after pretraining with the yields shuffled within every table (the earlier 1-seed run on the dense EU grid + log-uniform table),
   # next to its real-yields twin (log-uniform, same table), the SCM control and ours; reference default TabICL.
   # (for the 3-seed run on the final table, exp_13: methods [scm_control, permuted_yields, final])
-  rq3b: {kind: bars, reference: tabicl_default, methods: [scm_control, loguniform, permuted_old, final], metrics: [nrmse, anomaly_r], countries: eu}
+  rq3b_earlier_table: {kind: bars, reference: tabicl_default, methods: [scm_control, loguniform, permuted_old, final], metrics: [nrmse, anomaly_r], countries: eu}
+  # RQ3b: the same sanity test on the final table (exp_13): the yields shuffled within every table, 3 seeds, next to the SCM control and ours; reference default TabICL
+  rq3b: {kind: bars, reference: tabicl_default, methods: [scm_control, permuted_yields, final], metrics: [nrmse, anomaly_r], countries: eu}
   # RQ4: generalisation (as in experiments/paper_figures): new regions and a new crop, our model against default TabICL, one bar per country and the mean
   rq4_regions: {kind: bars, reference: tabicl_default, methods: [random_forest, lightgbm, lstm, transformer, scm_control, final], metrics: [nrmse, anomaly_r],
                 countries: [US, SN, ZA], layout: per_country, labels: {final: "Ours", random_forest: "Random forest", transformer: "Transformer"},
