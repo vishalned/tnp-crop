@@ -171,6 +171,7 @@ def fig_bars(cfg, runs, name, fig_cfg):
     ref = cfg["models"][fig_cfg["reference"]]["label"].replace("\n", " ")
     metrics = fig_cfg["metrics"]
     w, h = cfg["style"]["panel_size"]
+    w = max(w, 0.95 * len(fig_cfg["methods"]) + 0.9)      # wide enough for the bar labels of the panel
     fig, axes = plt.subplots(1, len(metrics), figsize=(w * len(metrics), h))
     axes = np.atleast_1d(axes)
     rows = []
