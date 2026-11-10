@@ -1,0 +1,9 @@
+# @package _global_
+# Control for the final model (exp_8): the same pretraining (log-uniform points, TSUM + irrigation-map table) with the yields shuffled within every training table
+# (the gain should vanish); 3 seeds.
+defaults:
+  - /transform@transforms.permute: permute_yields
+  - override /sampler: loguniform
+name: exp_13_permuted_yields_final/wofost_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}
