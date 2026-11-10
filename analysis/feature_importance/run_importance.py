@@ -25,12 +25,17 @@ CKPT = {
     "default_tabicl": "official",
     "scm": "/projects/prjs1788/tnp-crop/nanotabicl/exp_1_eu_grid/scm_seed0/last.pt",
     "wofost": "/projects/prjs1788/tnp-crop/nanotabicl/exp_1_eu_grid_dense/wofost_seed0/last.pt",
+    # the final model of the paper (exp_8: log-uniform + TSUM + irrigation map), 3 pretraining seeds, and the permuted-yields control (sanity, 1 seed)
+    **{f"final_seed{k}": f"/projects/prjs1788/tnp-crop/nanotabicl/exp_8_irrigation_map_tsum/wofost_seed{k}/last.pt" for k in range(3)},
+    "permuted": "/projects/prjs1788/tnp-crop/nanotabicl/sanity_permuted_yields/wofost_seed0/last.pt",
 }
 # existing exp_1 benchmark runs, to check that our baseline reproduces them: (experiment, run suffix)
 REFERENCE = {
     "default_tabicl": ("exp_1_eu_grid_dense", "tabicl_eos_tabicl_default_single"),
     "scm": ("exp_1_eu_grid", "tabicl_wofost_eos_scm_seed0"),
     "wofost": ("exp_1_eu_grid_dense", "tabicl_wofost_eos_wofost_seed0"),
+    **{f"final_seed{k}": ("exp_8_irrigation_map_tsum", f"tabicl_wofost_eos_wofost_seed{k}") for k in range(3)},
+    "permuted": ("sanity_permuted_yields", "tabicl_wofost_eos_wofost_seed0"),
 }
 COUNTRY_IDX = {c: i for i, c in enumerate(["DE", "FR", "IT", "ES", "RO", "HU", "PL"])}
 

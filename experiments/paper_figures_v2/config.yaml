@@ -1,0 +1,71 @@
+# Paper figures, version 2 (png only). Change runs, colours, labels, groups and countries here; draw with
+#   uv run python -m experiments.paper_figures_v2.make_figures [name ...]
+# Data: results/runs.csv. Output: experiments/paper_figures_v2/figures/<name>.png (+ .csv with the plotted numbers; the ladder also .md and .tex).
+# Conventions as in experiments/paper_figures: per pretraining/repetition seed the mean over the countries first, bars = mean over seeds, thin line = +-1 sample std
+# over seeds (none for single runs); NRMSE as a reduction in % relative to a reference run, correlations as differences (rq1a) or as they are (rq1b).
+
+output_dir: experiments/paper_figures_v2/figures
+formats: [png]
+style: {font_size: 7.5, panel_size: [3.0, 2.3], dpi: 300}
+
+metrics:
+  nrmse:      {label: "NRMSE reduction (%)", column: nrmse, mode: reduction, fmt: "{:+.1f}"}
+  anomaly_r:  {label: "Δ anomaly r", column: anomaly_r, mode: delta, fmt: "{:+.3f}"}
+  spatial_r:  {label: "Spatial r", column: spatial_r, mode: delta, fmt: "{:.2f}"}
+  temporal_r: {label: "Temporal r", column: temporal_r, mode: delta, fmt: "{:.2f}"}
+
+# colour = model family (yellow process-based, violet supervised ML, red deep learning, green TabICL, blue ours); a lighter shade is the second model of a family.
+models:
+  mean_baseline:  {label: "Average\nyield",       experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}
+  lpjml:          {label: "LPJmL",                experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#eda100"}
+  random_forest:  {label: "Random\nforest",       experiment: exp_10_supervised_baselines, setting: "random_forest:tuned", color: "#a79df0"}
+  lightgbm:       {label: "LightGBM",             experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#6250d6"}
+  lstm:           {label: "LSTM",                 experiment: exp_10_supervised_baselines, setting: "lstm_lf:tuned", color: "#e34948"}
+  transformer:    {label: "Trans-\nformer",       experiment: exp_10_supervised_baselines, setting: "transformer_lf:tuned", color: "#f0a3a2"}
+  tabicl_default: {label: "TabICL\n(default)",    experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single", color: "#1baf7a"}
+  scm_control:    {label: "SCM\ncontrol",         experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", color: "#eb6834"}
+  final:          {label: "Ours",                 experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+
+groups:                       # the order and grouping of the models in rq1a / rq1b
+  - {label: "Process-based",     models: [lpjml]}
+  - {label: "Supervised ML",     models: [random_forest, lightgbm]}
+  - {label: "Deep learning",     models: [lstm, transformer]}
+  - {label: "Tabular FMs",       models: [tabicl_default, final]}
+
+countries_eu: [AT, BE, BG, CZ, DE, DK, EL, ES, FR, HR, HU, IT, LT, NL, PL, RO, SE, SK]
+
+figures:
+  # RQ1a: NRMSE of every model relative to the statistical baseline (average yield), one panel
+  rq1a: {kind: rq1a, reference: mean_baseline, countries: eu}
+  # RQ1b: the three correlation metrics side by side (as they are, not relative), average yield as the first row
+  rq1b: {kind: rq1b, metrics: [spatial_r, temporal_r, anomaly_r], countries: eu, include_reference: mean_baseline, titles: {anomaly_r: "Anomaly r"}}
+  # RQ2: the ingredient ladder as a table (md, tex, csv)
+  rq2:
+    kind: ladder_table
+    reference: tabicl_default
+    countries: eu
+    columns: [nrmse, spatial_r, temporal_r, anomaly_r]
+    rows:
+      - {label: "TabICL (default)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single"}
+      - {label: "SCM control (log-uniform shapes)", experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", control: true}
+      - {label: "+ WOFOST prior (dense EU grid)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl_wofost:wofost"}
+      - {label: "+ log-uniform points per table", experiment: exp_2a_loguniform_points, setting: "tabicl_wofost:wofost"}
+      - {label: "+ cultivar variation (TSUM)", experiment: exp_7_cultivar_tsum, setting: "tabicl_wofost:wofost"}
+      - {label: "+ irrigation map (= ours)", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost"}
+  # RQ3: grouped permutation importance of the final model (3 pretraining seeds) next to default TabICL and the permuted-yields control
+  rq3:
+    kind: importance
+    top: 10
+    countries: [DE, FR, IT, ES, RO, HU, PL]
+    models:
+      - {label: "Ours", color: "#2a78d6", parts: [final_seed0, final_seed1, final_seed2]}
+      - {label: "TabICL (default)", color: "#1baf7a", parts: [default_tabicl]}
+      - {label: "Permuted-yields pretraining", color: "#eb6834", parts: [permuted]}
+    group_labels: {static: "static (coords, soil, calendar)", fpar: "fPAR", cum_fpar: "cum. fPAR", ssm: "topsoil moisture", rsm: "root-zone moisture", cum_gdd: "cum. GDD",
+                   gdd: "GDD", tavg: "T mean", tmin: "T min", tmax: "T max", rad: "radiation", prec: "precipitation", cum_prec: "cum. precipitation",
+                   cwb: "water balance", cum_cwb: "cum. water balance", et0: "ET0"}
+  # RQ4: generalisation (as in experiments/paper_figures): new regions and a new crop, our model against default TabICL, one bar per country and the mean
+  rq4_regions: {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: [US, SN, ZA], layout: per_country,
+                labels: {final: "Ours"}, experiments: {tabicl_default: exp_11_new_regions, scm_control: exp_11_new_regions, final: exp_11_new_regions}}
+  rq4_wheat:   {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: eu, layout: per_country,
+                labels: {final: "Ours"}, experiments: {tabicl_default: exp_12_wheat, scm_control: exp_12_wheat, final: exp_12_wheat}}
