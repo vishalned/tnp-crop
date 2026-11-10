@@ -145,8 +145,9 @@ def fig_bars_per_country(cfg, runs, name, fig_cfg):
                 ax.errorbar(n + 0.8 + off, mv, yerr=me, color=INK, lw=0.7, capsize=1.5, capthick=0.7, zorder=3)
             err_ = 0 if np.isnan(me) else me
             lo_, hi_ = ax.get_ylim()
-            ax.text(n + 0.8 + off, (mv + err_ if mv >= 0 else mv - err_) + (0.02 if mv >= 0 else -0.02) * (hi_ - lo_), spec["fmt"].format(mv),
-                    ha="center", va="bottom" if mv >= 0 else "top", fontsize=6.3)
+            if k <= 3:       # numbers on the mean bars only when there is room
+                ax.text(n + 0.8 + off, (mv + err_ if mv >= 0 else mv - err_) + (0.02 if mv >= 0 else -0.02) * (hi_ - lo_), spec["fmt"].format(mv),
+                        ha="center", va="bottom" if mv >= 0 else "top", fontsize=6.3)
             for c in order:
                 rows.append({"figure": name, "metric": metric, "method": m, "country": c, "value": data[m]["per_country"][c], "std_over_seeds": data[m]["per_country_std"][c]})
             rows.append({"figure": name, "metric": metric, "method": m, "country": "mean", "value": mv, "std_over_seeds": me})
@@ -157,8 +158,9 @@ def fig_bars_per_country(cfg, runs, name, fig_cfg):
         if k > 1:
             for j, m in enumerate(methods):
                 ax.bar(np.nan, np.nan, color=cfg["models"][m]["color"], label=cfg["models"][m]["label"].replace("\n", " "))
-            ax.legend(frameon=False, fontsize=6.3, loc="best")
-    axes[-1].text(1.0, -0.28, f"n = {n} countries", transform=axes[-1].transAxes, ha="right", va="top", fontsize=6, color=MUTED)
+            if ax is axes[-1]:
+                ax.legend(frameon=False, fontsize=6.3, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=min(k, 3))
+    axes[0].text(1.0, 1.0, f"n = {n} countries", transform=axes[0].transAxes, ha="right", va="bottom", fontsize=6, color=MUTED)
     finish(cfg, fig, name, rows)
 
 

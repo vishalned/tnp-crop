@@ -65,7 +65,9 @@ figures:
                    gdd: "GDD", tavg: "T mean", tmin: "T min", tmax: "T max", rad: "radiation", prec: "precipitation", cum_prec: "cum. precipitation",
                    cwb: "water balance", cum_cwb: "cum. water balance", et0: "ET0"}
   # RQ4: generalisation (as in experiments/paper_figures): new regions and a new crop, our model against default TabICL, one bar per country and the mean
-  rq4_regions: {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: [US, SN, ZA], layout: per_country,
-                labels: {final: "Ours"}, experiments: {tabicl_default: exp_11_new_regions, scm_control: exp_11_new_regions, final: exp_11_new_regions}}
+  rq4_regions: {kind: bars, reference: tabicl_default, methods: [random_forest, lightgbm, lstm, transformer, scm_control, final], metrics: [nrmse, anomaly_r],
+                countries: [US, SN, ZA], layout: per_country, labels: {final: "Ours", random_forest: "Random forest", transformer: "Transformer"},
+                experiments: {tabicl_default: exp_11_new_regions, scm_control: exp_11_new_regions, final: exp_11_new_regions, random_forest: exp_11_new_regions_baselines,
+                              lightgbm: exp_11_new_regions_baselines, lstm: exp_11_new_regions_baselines, transformer: exp_11_new_regions_baselines}}
   rq4_wheat:   {kind: bars, reference: tabicl_default, methods: [scm_control, final], metrics: [nrmse, anomaly_r], countries: eu, layout: per_country,
                 labels: {final: "Ours"}, experiments: {tabicl_default: exp_12_wheat, scm_control: exp_12_wheat, final: exp_12_wheat}}
