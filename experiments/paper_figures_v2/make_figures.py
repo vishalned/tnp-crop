@@ -209,24 +209,41 @@ def fig_importance(cfg, runs, name, fc):
     order = per_model[first].mean(axis=1).sort_values(ascending=False).index[: fc["top"]].tolist()
     labels = fc["group_labels"]
     k = len(per_model)
-    sc = fc.get("scale", 100)            # delta NRMSE in percentage points of NRMSE
-    fig, ax = plt.subplots(figsize=(4.3, 0.36 * fc["top"] + 0.95))
+    sc = fc.get("scale", 100)            # delta NRMSE in percentage points (pp) of NRMSE
+    vertical = fc.get("orientation") == "vertical"
+    n = len(order)
+    fig, ax = plt.subplots(figsize=(6.8, 2.9) if vertical else (4.3, 0.36 * n + 0.95))
     bw = 0.8 / k
     rows = []
     for j, m in enumerate([m for m in fc["models"] if m["label"] in per_model]):
-        t = per_model[m["label"]].loc[order]
-        t = t * sc
+        t = per_model[m["label"]].loc[order] * sc
         mean, std = t.mean(axis=1), (t.std(axis=1, ddof=1) if t.shape[1] > 1 else t.mean(axis=1) * np.nan)
-        y = -np.arange(len(order)) + (j - (k - 1) / 2) * -bw
-        ax.barh(y, mean, height=bw * 0.9, color=m["color"], label=m["label"] + (f" (n = {t.shape[1]} seeds)" if t.shape[1] > 1 else ""), zorder=2)
-        ax.errorbar(mean, y, xerr=std, fmt="none", color=INK, lw=0.5, capsize=1, capthick=0.5, zorder=3)
+        lab = m["label"] + (f" (3 seeds, ±1 sd)" if t.shape[1] > 1 else "")
+        off = (j - (k - 1) / 2) * bw
+        if vertical:
+            x = np.arange(n) + off
+            ax.bar(x, mean, width=bw * 0.92, color=m["color"], label=lab, zorder=2)
+            ax.errorbar(x, mean, yerr=std, fmt="none", color=INK, lw=0.5, capsize=1, capthick=0.5, zorder=3)
+        else:
+            y = -np.arange(n) - off
+            ax.barh(y, mean, height=bw * 0.92, color=m["color"], label=lab, zorder=2)
+            ax.errorbar(mean, y, xerr=std, fmt="none", color=INK, lw=0.5, capsize=1, capthick=0.5, zorder=3)
         for g in order:
-            rows.append({"figure": name, "model": m["label"], "group": g, "delta_nrmse": mean[g], "std_over_seeds": std[g]})
-    ax.axvline(0, color=INK, lw=0.6)
-    ax.set_yticks(-np.arange(len(order)), [labels.get(g, g) for g in order], fontsize=7)
-    ax.tick_params(axis="y", length=0)
-    ax.set_xlabel("Δ NRMSE when the group is permuted (pp; higher = more important)", fontsize=7)
-    ax.legend(frameon=False, fontsize=6.4, loc="lower right", handlelength=1.2)
+            rows.append({"figure": name, "model": m["label"], "group": g, "delta_nrmse_pp": mean[g], "std_over_seeds": std[g]})
+    names = [labels.get(g, g) for g in order]
+    if vertical:
+        ax.axhline(0, color=INK, lw=0.6)
+        ax.set_xticks(np.arange(n), names, fontsize=6.8, rotation=35, ha="right", rotation_mode="anchor")
+        ax.set_xlim(-0.6, n - 0.4)
+        ax.set_ylabel("Δ NRMSE when the group is permuted (pp)", fontsize=7)
+        ax.tick_params(axis="x", length=0)
+        ax.legend(frameon=False, fontsize=6.6, loc="upper right")
+    else:
+        ax.axvline(0, color=INK, lw=0.6)
+        ax.set_yticks(-np.arange(n), names, fontsize=7)
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlabel("Δ NRMSE when the group is permuted (pp; higher = more important)", fontsize=7)
+        ax.legend(frameon=False, fontsize=6.4, loc="lower right", handlelength=1.2)
     ax.text(1.0, 1.0, f"{len(fc['countries'])} countries", transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=MUTED)
     finish(cfg, fig, name, rows)
 

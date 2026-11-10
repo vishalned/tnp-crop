@@ -58,7 +58,8 @@ figures:
   # RQ3a: grouped permutation importance of the final model (3 pretraining seeds), default TabICL next to it for contrast
   rq3a:
     kind: importance
-    top: 8
+    top: 16                 # all 16 single-variable groups
+    orientation: vertical
     scale: 100
     countries: [DE, FR, IT, ES, RO, HU, PL]
     models:
