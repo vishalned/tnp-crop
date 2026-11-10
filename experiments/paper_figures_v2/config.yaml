@@ -60,7 +60,7 @@ figures:
     kind: importance
     top: 16                 # all 16 single-variable groups
     orientation: vertical
-    scale: 100
+    scale: 1                # 1 = the raw difference in NRMSE; 100 = percentage points
     countries: [DE, FR, IT, ES, RO, HU, PL]
     models:
       - {label: "Ours", color: "#2a78d6", parts: [final_seed0, final_seed1, final_seed2]}

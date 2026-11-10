@@ -229,20 +229,20 @@ def fig_importance(cfg, runs, name, fc):
             ax.barh(y, mean, height=bw * 0.92, color=m["color"], label=lab, zorder=2)
             ax.errorbar(mean, y, xerr=std, fmt="none", color=INK, lw=0.5, capsize=1, capthick=0.5, zorder=3)
         for g in order:
-            rows.append({"figure": name, "model": m["label"], "group": g, "delta_nrmse_pp": mean[g], "std_over_seeds": std[g]})
+            rows.append({"figure": name, "model": m["label"], "group": g, ("delta_nrmse_pp" if sc == 100 else "delta_nrmse"): mean[g], "std_over_seeds": std[g]})
     names = [labels.get(g, g) for g in order]
     if vertical:
         ax.axhline(0, color=INK, lw=0.6)
         ax.set_xticks(np.arange(n), names, fontsize=6.8, rotation=35, ha="right", rotation_mode="anchor")
         ax.set_xlim(-0.6, n - 0.4)
-        ax.set_ylabel("Δ NRMSE when the group is permuted (pp)", fontsize=7)
+        ax.set_ylabel("Δ NRMSE when the group is permuted" + (" (pp)" if sc == 100 else ""), fontsize=7)
         ax.tick_params(axis="x", length=0)
         ax.legend(frameon=False, fontsize=6.6, loc="upper right")
     else:
         ax.axvline(0, color=INK, lw=0.6)
         ax.set_yticks(-np.arange(n), names, fontsize=7)
         ax.tick_params(axis="y", length=0)
-        ax.set_xlabel("Δ NRMSE when the group is permuted (pp; higher = more important)", fontsize=7)
+        ax.set_xlabel("Δ NRMSE when the group is permuted" + (" (pp)" if sc == 100 else "") + " (higher = more important)", fontsize=7)
         ax.legend(frameon=False, fontsize=6.4, loc="lower right", handlelength=1.2)
     ax.text(1.0, 1.0, f"{len(fc['countries'])} countries", transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=MUTED)
     finish(cfg, fig, name, rows)
