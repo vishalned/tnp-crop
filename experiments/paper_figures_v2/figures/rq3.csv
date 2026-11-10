@@ -1,0 +1,25 @@
+figure,model,group,delta_nrmse,std_over_seeds
+rq3,Ours,static,0.6334724054791269,0.1128140409399826
+rq3,Ours,fpar,0.5653971460116055,0.0573506531076897
+rq3,Ours,cum_gdd,0.4590829914676287,0.07136594227590162
+rq3,Ours,tmax,0.42944564587440626,0.060712042006972375
+rq3,Ours,cum_fpar,0.3837734479557462,0.1394713340212641
+rq3,Ours,cum_cwb,0.3637713023008422,0.020069618194731704
+rq3,Ours,tmin,0.1405259423742219,0.051130594122736316
+rq3,Ours,rsm,0.12349827641108253,0.05414359427122377
+rq3,TabICL (default),static,0.3873518101176602,
+rq3,TabICL (default),fpar,0.5622324422900242,
+rq3,TabICL (default),cum_gdd,-0.12332408760704142,
+rq3,TabICL (default),tmax,0.1915608891237805,
+rq3,TabICL (default),cum_fpar,0.19442290831468664,
+rq3,TabICL (default),cum_cwb,-0.2079635459275452,
+rq3,TabICL (default),tmin,0.1815031019704881,
+rq3,TabICL (default),rsm,-0.02071213296902444,
+rq3,Permuted yields (earlier table),static,1.0444808252496778,
+rq3,Permuted yields (earlier table),fpar,0.2680629669092672,
+rq3,Permuted yields (earlier table),cum_gdd,-0.07557018175016936,
+rq3,Permuted yields (earlier table),tmax,-0.036803835497231444,
+rq3,Permuted yields (earlier table),cum_fpar,0.11227551618004145,
+rq3,Permuted yields (earlier table),cum_cwb,-0.05151110214554952,
+rq3,Permuted yields (earlier table),tmin,-0.07300040086427442,
+rq3,Permuted yields (earlier table),rsm,-0.004210284306117249,

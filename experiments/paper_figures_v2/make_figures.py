@@ -209,11 +209,13 @@ def fig_importance(cfg, runs, name, fc):
     order = per_model[first].mean(axis=1).sort_values(ascending=False).index[: fc["top"]].tolist()
     labels = fc["group_labels"]
     k = len(per_model)
-    fig, ax = plt.subplots(figsize=(4.6, 0.26 * fc["top"] * k * 0.72 + 0.7))
+    sc = fc.get("scale", 100)            # delta NRMSE in percentage points of NRMSE
+    fig, ax = plt.subplots(figsize=(4.3, 0.36 * fc["top"] + 0.95))
     bw = 0.8 / k
     rows = []
     for j, m in enumerate([m for m in fc["models"] if m["label"] in per_model]):
         t = per_model[m["label"]].loc[order]
+        t = t * sc
         mean, std = t.mean(axis=1), (t.std(axis=1, ddof=1) if t.shape[1] > 1 else t.mean(axis=1) * np.nan)
         y = -np.arange(len(order)) + (j - (k - 1) / 2) * -bw
         ax.barh(y, mean, height=bw * 0.9, color=m["color"], label=m["label"] + (f" (n = {t.shape[1]} seeds)" if t.shape[1] > 1 else ""), zorder=2)
@@ -223,8 +225,8 @@ def fig_importance(cfg, runs, name, fc):
     ax.axvline(0, color=INK, lw=0.6)
     ax.set_yticks(-np.arange(len(order)), [labels.get(g, g) for g in order], fontsize=7)
     ax.tick_params(axis="y", length=0)
-    ax.set_xlabel("Δ NRMSE when the feature group is permuted (higher = more important)", fontsize=7)
-    ax.legend(frameon=False, fontsize=6.5, loc="lower right")
+    ax.set_xlabel("Δ NRMSE when the group is permuted (pp; higher = more important)", fontsize=7)
+    ax.legend(frameon=False, fontsize=6.4, loc="lower right", handlelength=1.2)
     ax.text(1.0, 1.0, f"{len(fc['countries'])} countries", transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=MUTED)
     finish(cfg, fig, name, rows)
 
