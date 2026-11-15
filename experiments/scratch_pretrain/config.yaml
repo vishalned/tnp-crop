@@ -17,13 +17,13 @@ metrics:
 models:
   mean_baseline:  {label: "Average\nyield",          experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}
   tabicl_default: {label: "TabICL\n(default)",       experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single", color: "#1baf7a"}
-  final:          {label: "Continued\n(28.6M, ours)", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+  final:          {label: "Continued\n(ours)", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
   mini_scm:       {label: "Mini\nSCM",               experiment: exp_14_scratch, setting: "tabicl_wofost:mini_scm", color: "#eb6834"}
   mini_wofost:    {label: "Mini\nWOFOST",            experiment: exp_14_scratch, setting: "tabicl_wofost:mini_wofost", color: "#8fbbea"}
-  small_scm:      {label: "Small\nSCM",              experiment: exp_14_scratch, setting: "tabicl_wofost:small_scm", color: "#f4a582"}
-  small_wofost:   {label: "Small\nWOFOST",           experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost", color: "#4f8fe0"}
-  small_wofost_lr3e4: {label: "Small WOFOST\nlr 3e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4", color: "#2f6fc0"}
-  small_wofost_lr1e4: {label: "Small WOFOST\nlr 1e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr1e-4", color: "#1d4f90"}
+  small_scm:      {label: "SCM",              experiment: exp_14_scratch, setting: "tabicl_wofost:small_scm", color: "#f4a582"}
+  small_wofost:   {label: "WOFOST\nlr 8e-4",         experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost", color: "#4f8fe0"}
+  small_wofost_lr3e4: {label: "WOFOST\nlr 3e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4", color: "#2f6fc0"}
+  small_wofost_lr1e4: {label: "WOFOST\nlr 1e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr1e-4", color: "#1d4f90"}
 
 groups:
   - {label: "Reference",                  models: [mean_baseline, tabicl_default, final]}

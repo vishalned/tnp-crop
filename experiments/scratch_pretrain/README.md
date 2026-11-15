@@ -18,3 +18,5 @@ Evaluation: CY-Bench maize, 18 European countries, walk-forward, single pass (`s
 NRMSE reduction vs average yield: mini SCM +5.4 %, mini WOFOST +5.1 %, small SCM +5.0 %, small WOFOST -18.6 % (default TabICL +13.8 %, continued/ours +19.4 %).
 Small WOFOST did not train (val RMSE stuck at ~3.7 vs baseline 2.7), probably the lr 8e-4: `small_wofost_lr3e-4` and `small_wofost_lr1e-4` are reruns of it with a lower lr
 (`recipe.lr=... name=exp_14_scratch/small_wofost_lr<lr>_seed0`).
+
+Result of the reruns: small WOFOST at lr 3e-4 +16.2 % (temporal r 0.64, anomaly r 0.36), at lr 1e-4 +11.7 % (0.52, 0.36), vs -18.6 % at 8e-4: the failure was the learning rate. Mini (also 8e-4) was not tuned.
