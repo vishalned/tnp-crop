@@ -1,0 +1,38 @@
+# Figures of the from-scratch pretraining test (exp_14). Same conventions and colour scheme as experiments/paper_figures_v2 (reduction in NRMSE vs a reference,
+# bars = mean over seeds; the from-scratch runs have 1 seed so no error line). Draw with
+#   uv run python -m experiments.scratch_pretrain.make_figures [name ...]
+# Data: results/runs.csv (analysis/collect_results.py). Output: experiments/scratch_pretrain/figures/<name>.png (+ .csv).
+
+output_dir: experiments/scratch_pretrain/figures
+formats: [png]
+style: {font_size: 7.5, panel_size: [3.0, 2.3], dpi: 300}
+
+metrics:
+  nrmse:      {label: "NRMSE reduction (%)", column: nrmse, mode: reduction, fmt: "{:+.1f}"}
+  anomaly_r:  {label: "Δ anomaly r", column: anomaly_r, mode: delta, fmt: "{:+.3f}"}
+  spatial_r:  {label: "Spatial r", column: spatial_r, mode: delta, fmt: "{:.2f}"}
+  temporal_r: {label: "Temporal r", column: temporal_r, mode: delta, fmt: "{:.2f}"}
+
+# green = default TabICL, blue = WOFOST-pretrained, orange = SCM-pretrained; the lighter shade is the small model (6.4M), the darker the mini model (3.1M).
+models:
+  mean_baseline:  {label: "Average\nyield",          experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}
+  tabicl_default: {label: "TabICL\n(default)",       experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single", color: "#1baf7a"}
+  final:          {label: "Continued\n(28.6M, ours)", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+  mini_scm:       {label: "Mini\nSCM",               experiment: exp_14_scratch, setting: "tabicl_wofost:mini_scm", color: "#eb6834"}
+  mini_wofost:    {label: "Mini\nWOFOST",            experiment: exp_14_scratch, setting: "tabicl_wofost:mini_wofost", color: "#8fbbea"}
+  small_scm:      {label: "Small\nSCM",              experiment: exp_14_scratch, setting: "tabicl_wofost:small_scm", color: "#f4a582"}
+  small_wofost:   {label: "Small\nWOFOST",           experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost", color: "#4f8fe0"}
+  small_wofost_lr3e4: {label: "Small WOFOST\nlr 3e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4", color: "#2f6fc0"}
+  small_wofost_lr1e4: {label: "Small WOFOST\nlr 1e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr1e-4", color: "#1d4f90"}
+
+groups:
+  - {label: "Reference",                  models: [mean_baseline, tabicl_default, final]}
+  - {label: "From scratch, mini (3.1M)",  models: [mini_scm, mini_wofost]}
+  - {label: "From scratch, small (6.4M)", models: [small_scm, small_wofost, small_wofost_lr3e4, small_wofost_lr1e4]}
+
+countries_eu: [AT, BE, BG, CZ, DE, DK, EL, ES, FR, HR, HU, IT, LT, NL, PL, RO, SE, SK]
+
+figures:
+  rq1a_vs_average: {kind: rq1a, reference: mean_baseline, countries: eu}
+  rq1a_vs_tabicl:  {kind: rq1a, reference: tabicl_default, countries: eu}
+  rq1b: {kind: rq1b, metrics: [spatial_r, temporal_r, anomaly_r], countries: eu, include_reference: mean_baseline, titles: {anomaly_r: "Anomaly r"}}

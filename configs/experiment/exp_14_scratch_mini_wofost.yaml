@@ -1,0 +1,9 @@
+# @package _global_
+# From-scratch pretraining, mini model, one stage, 1 seed. WOFOST tables (final table of exp_8: irrigation map + TSUM), log-uniform points.
+defaults:
+  - override /model: scratch_mini
+  - override /recipe: scratch_onestage
+  - override /sampler: loguniform
+name: exp_14_scratch/mini_wofost_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

@@ -176,6 +176,9 @@ SIZES = {
     # nanotabicl README's small regression model
     "small": dict(max_classes=0, out_dim=999, embed_dim=96, col_num_blocks=2, row_num_blocks=2, icl_num_blocks=4,
                   col_nhead=4, row_nhead=4, icl_nhead=4),
+    # half the width of the official model (64 instead of 128), 3.1M parameters
+    "mini": dict(max_classes=0, out_dim=999, embed_dim=64, col_num_blocks=2, row_num_blocks=2, icl_num_blocks=4,
+                 col_nhead=4, row_nhead=4, icl_nhead=4),
     # official TabICLv2 dimensions
     "base": dict(max_classes=0, out_dim=999),
     # a toy model for tests and smoke runs

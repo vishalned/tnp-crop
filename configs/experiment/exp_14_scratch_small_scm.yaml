@@ -1,0 +1,10 @@
+# @package _global_
+# From-scratch pretraining, small model, one stage, 1 seed. SCM control: prior tables with the shapes of the WOFOST run's batches (exp_2c recipe).
+defaults:
+  - override /model: scratch_small
+  - override /recipe: scratch_onestage
+  - override /sampler: loguniform
+  - override /source: prior_matched
+name: exp_14_scratch/small_scm_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

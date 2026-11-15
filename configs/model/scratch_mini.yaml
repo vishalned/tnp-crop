@@ -1,0 +1,3 @@
+# @package model
+init: scratch
+size: mini   # embed 64, blocks 2/2/4, 4 heads: 3.1M parameters
