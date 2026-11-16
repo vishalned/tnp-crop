@@ -1,4 +1,0 @@
-figure,model,nrmse_reduction_pct,std_over_seeds,n_countries,n_seeds
-long_vs_tabicl,final,6.42422689117268,0.6417623510607746,18,3
-long_vs_tabicl,small_wofost_12k,2.7549447809982253,,18,1
-long_vs_tabicl,small_wofost_50k,-21.57391989411974,,18,1

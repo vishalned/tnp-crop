@@ -1,0 +1,14 @@
+run,init,pretraining_data,model,params_M,lr,steps,seed,nrmse_vs_average_pct,nrmse_vs_default_tabicl_pct,nrmse,spatial_r,temporal_r,anomaly_r,wofost_val_rmse,wofost_val_r2,train_hours,n_countries,n_seeds
+Average yield,none,none (statistical baseline),-,,,,,0.0,-16.031,0.248,0.713,-0.026,-0.095,,,,18,1
+TabICL default,official weights,"SCM prior (official, 500k+ steps)",base,28.56,,,,13.816,0.0,0.214,0.69,0.609,0.296,,,,18,1
+"Continued, ours (exp_8)",official weights,WOFOST (exp_8 table),base,28.56,1e-5,2000,"0,1,2",19.353,6.424,0.2,0.755,0.702,0.392,,,,18,3
+Scratch mini_scm,random (from scratch),SCM prior (same shapes as WOFOST batches),mini,3.08,8e-4,12000,0,5.352,-9.82,0.235,0.513,0.333,0.167,3.072,0.461,4.1,18,1
+Scratch mini_scm_lr3e-4,random (from scratch),SCM prior (same shapes as WOFOST batches),mini,3.08,3e-4,12000,0,8.635,-6.011,0.227,0.551,0.477,0.249,3.171,0.426,4.2,18,1
+Scratch mini_wofost,random (from scratch),WOFOST (exp_8 table),mini,3.08,8e-4,12000,0,5.145,-10.062,0.236,0.541,0.567,0.317,1.971,0.778,2.3,18,1
+Scratch mini_wofost_lr3e-4,random (from scratch),WOFOST (exp_8 table),mini,3.08,3e-4,12000,0,11.979,-2.132,0.219,0.66,0.594,0.36,1.697,0.836,2.3,18,1
+Scratch small_scm,random (from scratch),SCM prior (same shapes as WOFOST batches),small,6.44,8e-4,12000,0,5.038,-10.186,0.236,0.547,0.42,0.175,2.991,0.489,4.2,18,1
+Scratch small_scm_lr3e-4,random (from scratch),SCM prior (same shapes as WOFOST batches),small,6.44,3e-4,12000,0,8.193,-6.525,0.228,0.517,0.359,0.155,2.988,0.49,4.2,18,1
+Scratch small_wofost,random (from scratch),WOFOST (exp_8 table),small,6.44,8e-4,12000,0,-18.586,-37.596,0.295,-0.162,-0.083,-0.051,3.714,0.213,2.4,18,1
+Scratch small_wofost_lr3e-4,random (from scratch),WOFOST (exp_8 table),small,6.44,3e-4,12000,0,16.19,2.755,0.208,0.68,0.642,0.356,1.213,0.916,2.4,18,1
+Scratch small_wofost_lr3e-4_50k,random (from scratch),WOFOST (exp_8 table),small,6.44,3e-4,50000,0,-4.777,-21.574,0.26,0.595,0.282,0.21,0.901,0.954,9.9,18,1
+Scratch small_wofost_lr1e-4,random (from scratch),WOFOST (exp_8 table),small,6.44,1e-4,12000,0,11.743,-2.406,0.219,0.709,0.524,0.361,1.306,0.903,2.4,18,1

@@ -1,9 +1,0 @@
-figure,model,nrmse_reduction_pct,std_over_seeds,n_countries,n_seeds
-rq1a_vs_tabicl,mean_baseline,-16.03085197810694,,18,1
-rq1a_vs_tabicl,final,6.42422689117268,0.6417623510607746,18,3
-rq1a_vs_tabicl,mini_scm,-9.82032585346062,,18,1
-rq1a_vs_tabicl,mini_wofost,-10.06157580838838,,18,1
-rq1a_vs_tabicl,small_scm,-10.185624978760899,,18,1
-rq1a_vs_tabicl,small_wofost,-37.59641891679806,,18,1
-rq1a_vs_tabicl,small_wofost_lr3e4,2.7549447809982253,,18,1
-rq1a_vs_tabicl,small_wofost_lr1e4,-2.4056511634602984,,18,1

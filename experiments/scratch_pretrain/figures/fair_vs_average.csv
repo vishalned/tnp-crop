@@ -1,7 +1,0 @@
-figure,model,nrmse_reduction_pct,std_over_seeds,n_countries,n_seeds
-fair_vs_average,tabicl_default,13.816025397393183,,18,1
-fair_vs_average,final,19.352679469695286,0.5530963016473114,18,3
-fair_vs_average,mini_scm_3e4,8.635493751257572,,18,1
-fair_vs_average,mini_wofost_3e4,11.978649198506563,,18,1
-fair_vs_average,small_scm_3e4,8.192514923204197,,18,1
-fair_vs_average,small_wofost_3e4,16.190346307764536,,18,1
