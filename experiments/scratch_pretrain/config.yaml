@@ -24,6 +24,12 @@ models:
   small_wofost:   {label: "WOFOST\nlr 8e-4",         experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost", color: "#4f8fe0"}
   small_wofost_lr3e4: {label: "WOFOST\nlr 3e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4", color: "#2f6fc0"}
   small_wofost_lr1e4: {label: "WOFOST\nlr 1e-4",  experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr1e-4", color: "#1d4f90"}
+  mini_scm_3e4:     {label: "SCM",    experiment: exp_14_scratch, setting: "tabicl_wofost:mini_scm_lr3e-4", color: "#eb6834"}
+  mini_wofost_3e4:  {label: "WOFOST", experiment: exp_14_scratch, setting: "tabicl_wofost:mini_wofost_lr3e-4", color: "#2a78d6"}
+  small_scm_3e4:    {label: "SCM",    experiment: exp_14_scratch, setting: "tabicl_wofost:small_scm_lr3e-4", color: "#eb6834"}
+  small_wofost_3e4: {label: "WOFOST", experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4", color: "#2a78d6"}
+  small_wofost_50k: {label: "50k steps", experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4_50k", color: "#1d4f90"}
+  small_wofost_12k: {label: "12k steps", experiment: exp_14_scratch, setting: "tabicl_wofost:small_wofost_lr3e-4", color: "#2a78d6"}
 
 groups:
   - {label: "Reference",                  models: [mean_baseline, tabicl_default, final]}
@@ -36,3 +42,47 @@ figures:
   rq1a_vs_average: {kind: rq1a, reference: mean_baseline, countries: eu}
   rq1a_vs_tabicl:  {kind: rq1a, reference: tabicl_default, countries: eu}
   rq1b: {kind: rq1b, metrics: [spatial_r, temporal_r, anomaly_r], countries: eu, include_reference: mean_baseline, titles: {anomaly_r: "Anomaly r"}}
+  # the fair comparison: every from-scratch run at lr 3e-4 (otherwise identical), WOFOST vs SCM at both sizes
+  fair_vs_average:
+    kind: rq1a
+    reference: mean_baseline
+    countries: eu
+    groups:
+      - {label: "Reference",                  models: [mean_baseline, tabicl_default, final]}
+      - {label: "From scratch, mini (3.1M)",  models: [mini_scm_3e4, mini_wofost_3e4]}
+      - {label: "From scratch, small (6.4M)", models: [small_scm_3e4, small_wofost_3e4]}
+  fair_vs_tabicl:
+    kind: rq1a
+    reference: tabicl_default
+    countries: eu
+    groups:
+      - {label: "Reference",                  models: [tabicl_default, final]}
+      - {label: "From scratch, mini (3.1M)",  models: [mini_scm_3e4, mini_wofost_3e4]}
+      - {label: "From scratch, small (6.4M)", models: [small_scm_3e4, small_wofost_3e4]}
+  fair_rq1b:
+    kind: rq1b
+    metrics: [spatial_r, temporal_r, anomaly_r]
+    countries: eu
+    include_reference: mean_baseline
+    titles: {anomaly_r: "Anomaly r"}
+    groups:
+      - {label: "Reference",                  models: [tabicl_default, final]}
+      - {label: "From scratch, mini (3.1M)",  models: [mini_scm_3e4, mini_wofost_3e4]}
+      - {label: "From scratch, small (6.4M)", models: [small_scm_3e4, small_wofost_3e4]}
+  # does more training on the same table help? small WOFOST, lr 3e-4, 12k vs 50k steps
+  long_vs_tabicl:
+    kind: rq1a
+    reference: tabicl_default
+    countries: eu
+    groups:
+      - {label: "Reference",                  models: [tabicl_default, final]}
+      - {label: "Small WOFOST, lr 3e-4",      models: [small_wofost_12k, small_wofost_50k]}
+  long_rq1b:
+    kind: rq1b
+    metrics: [spatial_r, temporal_r, anomaly_r]
+    countries: eu
+    include_reference: mean_baseline
+    titles: {anomaly_r: "Anomaly r"}
+    groups:
+      - {label: "Reference",                  models: [tabicl_default, final]}
+      - {label: "Small WOFOST, lr 3e-4",      models: [small_wofost_12k, small_wofost_50k]}

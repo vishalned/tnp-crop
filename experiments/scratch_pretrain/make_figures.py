@@ -22,7 +22,10 @@ def main(only=()):
         if only and name not in only:
             continue
         print(name)
-        v2.KINDS[fc["kind"]](copy.deepcopy(cfg), runs, name, copy.deepcopy(fc))
+        c = copy.deepcopy(cfg)
+        if "groups" in fc:  # a figure can have its own grouping / order of the models
+            c["groups"] = fc["groups"]
+        v2.KINDS[fc["kind"]](c, runs, name, copy.deepcopy(fc))
 
 
 if __name__ == "__main__":

@@ -20,3 +20,6 @@ Small WOFOST did not train (val RMSE stuck at ~3.7 vs baseline 2.7), probably th
 (`recipe.lr=... name=exp_14_scratch/small_wofost_lr<lr>_seed0`).
 
 Result of the reruns: small WOFOST at lr 3e-4 +16.2 % (temporal r 0.64, anomaly r 0.36), at lr 1e-4 +11.7 % (0.52, 0.36), vs -18.6 % at 8e-4: the failure was the learning rate. Mini (also 8e-4) was not tuned.
+
+Fair comparison (all from scratch at lr 3e-4, 1 seed; NRMSE reduction vs average yield): mini SCM +8.6 %, mini WOFOST +12.0 %, small SCM +8.2 %, small WOFOST +16.2 %. Figures `fair_*`.
+Long run (small WOFOST, lr 3e-4, 50k instead of 12k steps): WOFOST val RMSE 1.21 -> 0.90, but CY-Bench gets worse (temporal r 0.64 -> 0.28, anomaly r 0.36 -> 0.21; -21.6 % NRMSE vs default TabICL). Figures `long_*`.

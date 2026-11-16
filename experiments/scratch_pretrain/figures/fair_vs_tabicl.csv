@@ -1,0 +1,6 @@
+figure,model,nrmse_reduction_pct,std_over_seeds,n_countries,n_seeds
+fair_vs_tabicl,final,6.42422689117268,0.6417623510607746,18,3
+fair_vs_tabicl,mini_scm_3e4,-6.011015006006604,,18,1
+fair_vs_tabicl,mini_wofost_3e4,-2.1319232576110902,,18,1
+fair_vs_tabicl,small_scm_3e4,-6.5250071142795685,,18,1
+fair_vs_tabicl,small_wofost_3e4,2.7549447809982253,,18,1

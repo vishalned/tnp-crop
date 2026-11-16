@@ -1,0 +1,16 @@
+figure,metric,model,value,std_over_seeds,n_countries
+long_rq1b,spatial_r,mean_baseline,0.7125058823529411,,17
+long_rq1b,spatial_r,tabicl_default,0.6904908823529411,,17
+long_rq1b,spatial_r,final,0.7547897647058823,0.0015072062574254367,17
+long_rq1b,spatial_r,small_wofost_12k,0.6796014117647058,,17
+long_rq1b,spatial_r,small_wofost_50k,0.5948389999999999,,17
+long_rq1b,temporal_r,mean_baseline,-0.02598888888888888,,18
+long_rq1b,temporal_r,tabicl_default,0.6086092777777777,,18
+long_rq1b,temporal_r,final,0.7015416111111111,0.015013038061717821,18
+long_rq1b,temporal_r,small_wofost_12k,0.6415174444444445,,18
+long_rq1b,temporal_r,small_wofost_50k,0.2818193888888889,,18
+long_rq1b,anomaly_r,mean_baseline,-0.09501111111111112,,18
+long_rq1b,anomaly_r,tabicl_default,0.29621772222222215,,18
+long_rq1b,anomaly_r,final,0.3915298518518518,0.010858400709596473,18
+long_rq1b,anomaly_r,small_wofost_12k,0.3561478888888889,,18
+long_rq1b,anomaly_r,small_wofost_50k,0.21028444444444444,,18
