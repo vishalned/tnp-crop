@@ -1,0 +1,6 @@
+# @package _global_
+# Sowing-date ablation: exp_1_eu_grid_dense_omfix (uniform points per table) on the dense OM-fix table simulated with one season per location and year at the default
+# sowing date (no jitter: offset 0) instead of 3 offsets within +-10 days; everything else equal (3 seeds).
+name: exp_15_no_jitter/wofost_seed${seed}
+data:
+  table: ${paths.tables.nojitter}
