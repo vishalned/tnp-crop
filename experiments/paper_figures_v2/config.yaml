@@ -18,7 +18,7 @@ metrics:
 models:
   mean_baseline:  {label: "Average\nyield",       experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}
   lpjml:          {label: "LPJmL",                experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#eda100"}
-  wofost_calibrated: {label: "WOFOST\ncalibrated", experiment: wofost_baseline, setting: "wofost:calibrated_eu_grid_dense", color: "#f6cf6b"}   # our simulated yields with lpjml_bc's per-region correction
+  wofost_calibrated: {label: "WOFOST\ncalibrated", experiment: wofost_baseline, setting: "wofost:calibrated_omfix", color: "#f6cf6b"}   # our simulated yields (OM-fix soil) with lpjml_bc's per-region correction
   random_forest:  {label: "Random\nforest",       experiment: exp_10_supervised_baselines, setting: "random_forest:tuned", color: "#a79df0"}
   lightgbm:       {label: "LightGBM",             experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#6250d6"}
   lstm:           {label: "LSTM",                 experiment: exp_10_supervised_baselines, setting: "lstm_lf:tuned", color: "#e34948"}

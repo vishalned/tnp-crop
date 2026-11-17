@@ -1,6 +1,6 @@
 figure,model,nrmse_reduction_pct,std_over_seeds,n_countries,n_seeds
 rq1a,lpjml,-3.570390574347737,,18,1
-rq1a,wofost_calibrated,-23.05043707661696,,18,1
+rq1a,wofost_calibrated,-16.902144022893406,,18,1
 rq1a,random_forest,11.493877946447869,0.37640894110655126,18,3
 rq1a,lightgbm,15.29130988843928,0.6697343244135879,18,3
 rq1a,lstm,10.478675281510133,3.480666387942322,18,3
