@@ -51,7 +51,8 @@ figures:
     rows:
       - {label: "TabICL (default)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single"}
       - {label: "SCM control (log-uniform shapes)", experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", control: true}
-      - {label: "+ WOFOST prior (dense EU grid)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl_wofost:wofost"}
+      - {label: "+ WOFOST prior (dense EU grid, no sowing jitter)", experiment: exp_15_no_jitter, setting: "tabicl_wofost:wofost"}
+      - {label: "+ sowing-date jitter (3 offsets of +-10 d)", experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl_wofost:wofost"}
       - {label: "+ log-uniform points per table", experiment: exp_2a_loguniform_points, setting: "tabicl_wofost:wofost"}
       - {label: "+ cultivar variation (TSUM)", experiment: exp_7_cultivar_tsum, setting: "tabicl_wofost:wofost"}
       - {label: "+ irrigation map (= ours)", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost"}
