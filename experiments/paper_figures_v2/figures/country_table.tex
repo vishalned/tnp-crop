@@ -1,0 +1,194 @@
+% needs \usepackage{longtable,booktabs,multirow}
+\begin{longtable}{llcccc}
+\caption{Per-country results on the CY-Bench European maize benchmark (mean over seeds; best per country in bold; -- = not available). Spatial $r$ is undefined where a country has a single region.}\label{tab:country}\\
+\toprule
+Country & Model & NRMSE & Spatial $r$ & Temporal $r$ & Anomaly $r$ \\
+\midrule
+\endfirsthead
+\toprule
+Country & Model & NRMSE & Spatial $r$ & Temporal $r$ & Anomaly $r$ \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\multirow{9}{*}{AT} & Average yield & 0.132 & 0.90 & 0.62 & 0.00 \\
+ & LPJmL & 0.126 & 0.88 & 0.75 & 0.34 \\
+ & WOFOST & 0.180 & 0.87 & 0.68 & 0.16 \\
+ & Random forest & 0.115 & 0.90 & 0.64 & 0.31 \\
+ & LightGBM & 0.122 & \textbf{0.93} & 0.78 & \textbf{0.41} \\
+ & LSTM & \textbf{0.113} & 0.80 & 0.79 & 0.26 \\
+ & Transformer & 0.117 & 0.84 & \textbf{0.88} & 0.40 \\
+ & TabICL (default) & 0.123 & 0.93 & 0.70 & 0.30 \\
+ & Ours & 0.128 & 0.92 & 0.73 & 0.36 \\
+\midrule
+\multirow{9}{*}{BE} & Average yield & 0.223 & 0.90 & -0.37 & -0.24 \\
+ & LPJmL & 0.316 & 0.37 & 0.58 & 0.42 \\
+ & WOFOST & 0.307 & 0.74 & 0.31 & 0.23 \\
+ & Random forest & 0.217 & 0.68 & 0.67 & 0.23 \\
+ & LightGBM & 0.242 & 0.25 & -0.33 & -0.09 \\
+ & LSTM & 0.340 & 0.46 & -0.38 & -0.09 \\
+ & Transformer & 0.383 & 0.46 & -0.36 & -0.13 \\
+ & TabICL (default) & 0.184 & 0.61 & 0.70 & 0.42 \\
+ & Ours & \textbf{0.160} & \textbf{0.91} & \textbf{0.90} & \textbf{0.67} \\
+\midrule
+\multirow{9}{*}{BG} & Average yield & 0.310 & 0.83 & -0.01 & -0.02 \\
+ & LPJmL & 0.221 & 0.94 & \textbf{0.96} & \textbf{0.69} \\
+ & WOFOST & 0.224 & 0.95 & 0.91 & 0.67 \\
+ & Random forest & 0.195 & 0.90 & 0.76 & 0.41 \\
+ & LightGBM & 0.185 & 0.93 & 0.75 & 0.44 \\
+ & LSTM & \textbf{0.141} & 0.95 & 0.87 & 0.57 \\
+ & Transformer & 0.269 & 0.90 & -0.06 & -0.02 \\
+ & TabICL (default) & 0.203 & 0.93 & 0.81 & 0.58 \\
+ & Ours & 0.192 & \textbf{0.96} & 0.89 & 0.63 \\
+\midrule
+\multirow{9}{*}{CZ} & Average yield & 0.189 & \textbf{0.88} & -0.56 & -0.24 \\
+ & LPJmL & 0.225 & 0.44 & 0.02 & 0.09 \\
+ & WOFOST & 0.224 & 0.83 & \textbf{0.92} & \textbf{0.80} \\
+ & Random forest & 0.192 & 0.47 & -0.26 & -0.18 \\
+ & LightGBM & 0.178 & 0.78 & -0.03 & 0.01 \\
+ & LSTM & 0.203 & 0.71 & -0.09 & -0.07 \\
+ & Transformer & 0.146 & 0.64 & 0.56 & 0.46 \\
+ & TabICL (default) & 0.182 & 0.70 & 0.69 & 0.45 \\
+ & Ours & \textbf{0.140} & 0.75 & 0.89 & 0.64 \\
+\midrule
+\multirow{9}{*}{DE} & Average yield & 0.199 & 0.71 & 0.19 & -0.05 \\
+ & LPJmL & 0.157 & 0.80 & \textbf{0.97} & 0.49 \\
+ & WOFOST & 0.249 & 0.62 & 0.87 & 0.40 \\
+ & Random forest & 0.167 & 0.83 & 0.95 & 0.41 \\
+ & LightGBM & \textbf{0.150} & \textbf{0.86} & 0.96 & 0.49 \\
+ & LSTM & 0.157 & 0.80 & 0.95 & 0.49 \\
+ & Transformer & 0.154 & 0.81 & 0.90 & \textbf{0.55} \\
+ & TabICL (default) & 0.172 & 0.77 & 0.97 & 0.43 \\
+ & Ours & 0.152 & 0.84 & 0.93 & 0.50 \\
+\midrule
+\multirow{9}{*}{DK} & Average yield & 0.249 & 0.61 & -0.48 & -0.27 \\
+ & LPJmL & 0.340 & -0.50 & -0.94 & -0.33 \\
+ & WOFOST & 0.405 & \textbf{0.91} & \textbf{0.49} & \textbf{0.41} \\
+ & Random forest & 0.269 & -0.60 & -0.71 & -0.13 \\
+ & LightGBM & 0.269 & -0.55 & -0.69 & -0.14 \\
+ & LSTM & 0.325 & 0.46 & -0.35 & -0.09 \\
+ & Transformer & \textbf{0.227} & -0.01 & -0.51 & -0.23 \\
+ & TabICL (default) & 0.260 & 0.83 & -0.36 & -0.24 \\
+ & Ours & 0.269 & 0.72 & -0.24 & -0.06 \\
+\midrule
+\multirow{9}{*}{EL} & Average yield & 0.309 & 0.58 & 0.13 & 0.00 \\
+ & LPJmL & 0.318 & \textbf{0.68} & 0.08 & -0.04 \\
+ & WOFOST & 0.309 & 0.51 & 0.53 & \textbf{0.04} \\
+ & Random forest & \textbf{0.258} & 0.63 & 0.05 & 0.01 \\
+ & LightGBM & 0.266 & 0.56 & 0.08 & 0.03 \\
+ & LSTM & 0.270 & 0.65 & -0.02 & -0.03 \\
+ & Transformer & 0.272 & 0.64 & 0.37 & 0.02 \\
+ & TabICL (default) & 0.266 & 0.66 & \textbf{0.63} & 0.03 \\
+ & Ours & 0.282 & 0.67 & 0.41 & 0.02 \\
+\midrule
+\multirow{9}{*}{ES} & Average yield & 0.200 & 0.96 & \textbf{0.80} & 0.03 \\
+ & LPJmL & 0.405 & 0.61 & 0.52 & 0.07 \\
+ & WOFOST & 0.526 & -0.13 & 0.16 & 0.01 \\
+ & Random forest & 0.177 & 0.96 & 0.66 & -0.01 \\
+ & LightGBM & 0.169 & 0.97 & 0.66 & -0.00 \\
+ & LSTM & 0.160 & 0.96 & 0.37 & -0.06 \\
+ & Transformer & \textbf{0.155} & 0.96 & 0.48 & 0.03 \\
+ & TabICL (default) & 0.158 & \textbf{0.98} & 0.74 & \textbf{0.09} \\
+ & Ours & 0.173 & 0.97 & 0.71 & 0.06 \\
+\midrule
+\multirow{9}{*}{FR} & Average yield & 0.169 & 0.81 & -0.35 & -0.02 \\
+ & LPJmL & 0.235 & 0.32 & 0.60 & 0.21 \\
+ & WOFOST & 0.217 & 0.35 & 0.24 & 0.10 \\
+ & Random forest & 0.166 & 0.80 & 0.84 & 0.14 \\
+ & LightGBM & 0.151 & 0.86 & 0.68 & 0.25 \\
+ & LSTM & 0.169 & 0.78 & 0.67 & 0.29 \\
+ & Transformer & 0.184 & 0.84 & 0.65 & 0.41 \\
+ & TabICL (default) & 0.152 & 0.84 & 0.43 & 0.17 \\
+ & Ours & \textbf{0.126} & \textbf{0.88} & \textbf{0.85} & \textbf{0.43} \\
+\midrule
+\multirow{9}{*}{HR} & Average yield & 0.234 & \textbf{1.00} & 0.10 & 0.04 \\
+ & LPJmL & \textbf{0.122} & \textbf{1.00} & \textbf{0.98} & \textbf{0.82} \\
+ & WOFOST & 0.201 & \textbf{1.00} & 0.86 & 0.75 \\
+ & Random forest & 0.195 & \textbf{1.00} & 0.95 & 0.60 \\
+ & LightGBM & 0.153 & \textbf{1.00} & 0.94 & 0.74 \\
+ & LSTM & 0.197 & \textbf{1.00} & -0.00 & -0.01 \\
+ & Transformer & 0.246 & \textbf{1.00} & 0.03 & -0.01 \\
+ & TabICL (default) & 0.181 & \textbf{1.00} & 0.96 & 0.67 \\
+ & Ours & 0.184 & \textbf{1.00} & 0.96 & 0.81 \\
+\midrule
+\multirow{9}{*}{HU} & Average yield & 0.282 & 0.87 & 0.10 & 0.01 \\
+ & LPJmL & 0.170 & 0.90 & 0.90 & 0.63 \\
+ & WOFOST & 0.187 & 0.93 & 0.90 & 0.63 \\
+ & Random forest & 0.241 & 0.75 & 0.53 & 0.34 \\
+ & LightGBM & 0.217 & 0.83 & 0.68 & 0.45 \\
+ & LSTM & \textbf{0.149} & 0.73 & 0.86 & 0.55 \\
+ & Transformer & 0.168 & 0.64 & 0.80 & 0.43 \\
+ & TabICL (default) & 0.281 & 0.87 & 0.61 & 0.44 \\
+ & Ours & 0.222 & \textbf{0.94} & \textbf{0.92} & \textbf{0.66} \\
+\midrule
+\multirow{9}{*}{IT} & Average yield & 0.229 & 0.84 & 0.61 & -0.03 \\
+ & LPJmL & 0.287 & 0.75 & 0.89 & \textbf{0.14} \\
+ & WOFOST & 0.389 & 0.41 & 0.67 & 0.04 \\
+ & Random forest & \textbf{0.211} & 0.87 & 0.67 & 0.05 \\
+ & LightGBM & 0.215 & 0.87 & 0.83 & 0.05 \\
+ & LSTM & 0.228 & 0.87 & 0.50 & 0.00 \\
+ & Transformer & 0.234 & 0.85 & 0.80 & 0.13 \\
+ & TabICL (default) & 0.216 & 0.88 & 0.92 & 0.07 \\
+ & Ours & 0.213 & \textbf{0.89} & \textbf{0.94} & 0.07 \\
+\midrule
+\multirow{9}{*}{LT} & Average yield & 0.387 & 0.40 & 0.55 & 0.00 \\
+ & LPJmL & 0.417 & 0.28 & -0.44 & -0.27 \\
+ & WOFOST & 0.530 & 0.13 & 0.31 & 0.16 \\
+ & Random forest & 0.312 & 0.49 & 0.61 & 0.22 \\
+ & LightGBM & 0.278 & \textbf{0.68} & 0.56 & \textbf{0.25} \\
+ & LSTM & 0.300 & 0.34 & 0.28 & 0.13 \\
+ & Transformer & \textbf{0.235} & 0.44 & 0.52 & 0.08 \\
+ & TabICL (default) & 0.335 & 0.53 & 0.62 & 0.20 \\
+ & Ours & 0.272 & 0.47 & \textbf{0.77} & 0.19 \\
+\midrule
+\multirow{9}{*}{NL} & Average yield & 0.226 & -0.15 & 0.07 & -0.09 \\
+ & LPJmL & 0.244 & \textbf{0.52} & 0.79 & \textbf{0.32} \\
+ & WOFOST & 0.331 & 0.24 & \textbf{0.87} & 0.30 \\
+ & Random forest & 0.222 & -0.40 & 0.03 & -0.05 \\
+ & LightGBM & 0.218 & -0.12 & 0.17 & -0.05 \\
+ & LSTM & 0.243 & 0.11 & -0.02 & -0.01 \\
+ & Transformer & 0.242 & -0.07 & 0.26 & -0.07 \\
+ & TabICL (default) & \textbf{0.207} & -0.24 & 0.45 & 0.03 \\
+ & Ours & 0.215 & -0.16 & 0.42 & 0.05 \\
+\midrule
+\multirow{9}{*}{PL} & Average yield & 0.186 & 0.68 & -0.59 & -0.06 \\
+ & LPJmL & \textbf{0.140} & 0.60 & 0.78 & 0.54 \\
+ & WOFOST & 0.189 & \textbf{0.76} & \textbf{0.81} & \textbf{0.64} \\
+ & Random forest & 0.166 & 0.71 & 0.21 & 0.20 \\
+ & LightGBM & 0.153 & 0.73 & 0.38 & 0.31 \\
+ & LSTM & 0.176 & 0.01 & 0.03 & 0.03 \\
+ & Transformer & 0.171 & 0.23 & 0.22 & 0.07 \\
+ & TabICL (default) & 0.146 & 0.74 & 0.33 & 0.28 \\
+ & Ours & 0.148 & 0.72 & 0.68 & 0.42 \\
+\midrule
+\multirow{9}{*}{RO} & Average yield & 0.451 & 0.75 & -0.05 & -0.04 \\
+ & LPJmL & 0.375 & 0.65 & 0.39 & 0.27 \\
+ & WOFOST & 0.359 & 0.71 & 0.38 & 0.35 \\
+ & Random forest & 0.379 & 0.57 & 0.14 & 0.11 \\
+ & LightGBM & 0.326 & 0.73 & 0.53 & 0.33 \\
+ & LSTM & \textbf{0.292} & 0.69 & \textbf{0.58} & \textbf{0.40} \\
+ & Transformer & 0.316 & 0.78 & 0.46 & 0.29 \\
+ & TabICL (default) & 0.360 & 0.70 & 0.44 & 0.24 \\
+ & Ours & 0.332 & \textbf{0.83} & 0.50 & 0.35 \\
+\midrule
+\multirow{9}{*}{SE} & Average yield & 0.222 & -- & -0.58 & -0.58 \\
+ & LPJmL & 0.258 & -- & -0.05 & -0.05 \\
+ & WOFOST & \textbf{0.099} & -- & \textbf{0.95} & \textbf{0.95} \\
+ & Random forest & 0.221 & -- & -0.52 & -0.52 \\
+ & LightGBM & 0.222 & -- & -0.58 & -0.58 \\
+ & LSTM & 0.238 & -- & 0.05 & 0.05 \\
+ & Transformer & 0.240 & -- & 0.25 & 0.25 \\
+ & TabICL (default) & 0.173 & -- & 0.76 & 0.76 \\
+ & Ours & 0.156 & -- & 0.79 & 0.79 \\
+\midrule
+\multirow{9}{*}{SK} & Average yield & 0.277 & 0.55 & -0.64 & -0.17 \\
+ & LPJmL & 0.277 & \textbf{0.58} & 0.75 & 0.59 \\
+ & WOFOST & 0.301 & 0.42 & \textbf{0.97} & \textbf{0.79} \\
+ & Random forest & 0.255 & 0.27 & 0.45 & 0.28 \\
+ & LightGBM & 0.275 & -- & -0.62 & -0.16 \\
+ & LSTM & 0.303 & 0.37 & -0.45 & -0.30 \\
+ & Transformer & 0.279 & 0.15 & 0.03 & 0.04 \\
+ & TabICL (default) & 0.258 & 0.01 & 0.55 & 0.41 \\
+ & Ours & \textbf{0.247} & 0.51 & 0.56 & 0.47 \\
+
+\end{longtable}

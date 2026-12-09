@@ -248,7 +248,279 @@ def fig_importance(cfg, runs, name, fc):
     finish(cfg, fig, name, rows)
 
 
-KINDS = {"rq1a": fig_rq1a, "rq1b": fig_rq1b, "ladder_table": fig_ladder_table, "importance": fig_importance, "bars": base.fig_bars}
+def fig_importance_dots(cfg, runs, name, fc):
+    """Dot plot of the grouped permutation importance: features on the y axis under italic type headers, two dots per feature (one per model) joined by a thin
+    line; the increase in NRMSE when the group is permuted as a percentage of the model's own NRMSE without permutation (per country, then mean over the
+    countries). Error bars: ours = std over the 3 pretraining seeds (each already a mean over 3 permutation draws); a model with one checkpoint = std over
+    the 3 permutation draws (mean over countries per draw)."""
+    style(cfg)
+    P = "/projects/prjs1788/tnp-crop/feature_importance/parts"
+    res = {}
+    for m in fc["models"]:
+        per_ckpt, per_draw = [], []
+        for part in m["parts"]:
+            frames = [pd.read_csv(f) for c in fc["countries"] for f in glob.glob(f"{P}/{part}_cybench_{c}.csv")]
+            d = pd.concat(frames)
+            d = d[d.group_view == "single"].copy()
+            d["rel"] = 100 * d.delta_nrmse / d.baseline_nrmse            # % of this model's NRMSE in the same country
+            per_ckpt.append(d.groupby(["country", "group"]).rel.mean().groupby("group").mean())
+            per_draw.append(d.groupby(["perm_seed", "country", "group"]).rel.mean().groupby(["perm_seed", "group"]).mean().unstack(0))
+        t = pd.concat(per_ckpt, axis=1)
+        mean = t.mean(axis=1)
+        std = t.std(axis=1, ddof=1) if t.shape[1] > 1 else per_draw[0].std(axis=1, ddof=1)
+        res[m["label"]] = (mean, std)
+    labels = fc["group_labels"]
+    y, ys, ylabels, headers = 0.0, {}, [], []
+    for sec in fc["sections"]:
+        headers.append((sec["label"], y))
+        y += 0.85
+        for g in sec["groups"]:
+            ys[g] = y
+            ylabels.append((y, labels.get(g, g)))
+            y += 1
+        y += 0.35
+    fig, ax = plt.subplots(figsize=(3.6, 0.2 * y + 0.7))
+    ax.axvline(0, color=INK, lw=0.6, zorder=1)
+    rows = []
+    mods = fc["models"]
+    for g, yy in ys.items():
+        vals = [res[m["label"]][0][g] for m in mods]
+        ax.plot([min(vals), max(vals)], [-yy, -yy], color=MUTED, lw=0.8, zorder=2)
+    for j, m in enumerate(mods):
+        mean, std = res[m["label"]]
+        off = (j - (len(mods) - 1) / 2) * 0.0
+        xs = [mean[g] for g in ys]
+        yv = [-ys[g] + off for g in ys]
+        ax.errorbar(xs, yv, xerr=[std[g] for g in ys], fmt="none", ecolor=m["color"], elinewidth=0.6, capsize=1.2, capthick=0.6, zorder=3)
+        ax.scatter(xs, yv, s=22, color=m["color"], edgecolor="white", linewidth=0.5, zorder=4, label=m["label"])
+        for g in ys:
+            rows.append({"figure": name, "model": m["label"], "group": g, "delta_nrmse_pct_of_baseline": mean[g], "error": std[g]})
+    ax.set_yticks([-v for v, _ in ylabels], [l for _, l in ylabels], fontsize=6.8)
+    for label, hy in headers:
+        ax.text(-0.03, -hy, label, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=6.4, color=MUTED, style="italic")
+    ax.set_ylim(-y + 0.6, 0.6)
+    ax.tick_params(axis="y", length=0)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:+.0f}%" if v else "0")
+    ax.set_xlabel("Increase in NRMSE when the group is permuted\n(% of the model's NRMSE; higher = more important)", fontsize=7)
+    ax.legend(frameon=False, fontsize=6.6, loc="lower right", handletextpad=0.2)
+    ax.text(1.0, 1.0, f"n = {len(fc['countries'])} countries", transform=ax.transAxes, ha="right", va="bottom", fontsize=6, color=MUTED)
+    finish(cfg, fig, name, rows)
+
+
+# ------------------------------------------------------------------------------------------------------------- side plots: what explains the gain?
+def country_properties(cfg, runs, fc, countries):
+    """per country: share of irrigated locations (%), raw WOFOST anomaly r, number of regions with test predictions."""
+    codes = yaml.safe_load(open(f"{ROOT}/experiments/paper_figures/config.yaml"))["country_codes"]
+    a = pd.read_csv(f"{ROOT}/experiments/irrigation_map/location_irrigation.csv")
+    a["code"] = a.country.map(codes)
+    irr = (100 * a.groupby("code")["irrigated"].mean()).reindex(countries)
+    s = fc["simulator_skill"]
+    skill = table(runs, s["experiment"], s["setting"], s["column"]).mean(axis=1).reindex(countries)
+    m = cfg["models"]["final"]
+    reg = {}
+    for c in countries:
+        ids = set()
+        for f in glob.glob(f"/projects/prjs1788/tnp-crop/cybench_output/{m['experiment']}/maize_{c}_tabicl_wofost_eos_wofost_seed0/walk_forward/*/*/test_preds.csv"):
+            ids |= set(pd.read_csv(f, usecols=["adm_id"]).adm_id)
+        reg[c] = len(ids)
+    return {"irrigation": irr, "simulator_skill": skill, "regions": pd.Series(reg)}
+
+
+def fig_gain_scatter(cfg, runs, name, fc):
+    """one dot per country, y = our model's gain over default TabICL, one panel per country property (irrigated share, raw WOFOST anomaly r, regions)."""
+    from scipy.stats import spearmanr
+
+    style(cfg)
+    metric = fc["gain_metric"]
+    data, countries = collect(cfg, runs, fc, ["final"], "tabicl_default", metric)
+    gain = data["final"]["per_country"].reindex(countries)
+    props = country_properties(cfg, runs, fc, countries)
+    fig, axes = plt.subplots(1, len(fc["x"]), figsize=(2.3 * len(fc["x"]) + 0.5, 2.3), sharey=True)
+    rows = []
+    for ax, xs in zip(axes, fc["x"]):
+        x = props[xs["name"]]
+        ok = x.notna() & gain.notna()
+        ax.axhline(0, color=INK, lw=0.6, zorder=1)
+        ax.scatter(x[ok], gain[ok], s=16, color=cfg["models"]["final"]["color"], edgecolor="white", lw=0.5, zorder=3)
+        for c in x[ok].index:
+            ax.annotate(c, (x[c], gain[c]), xytext=(2.5, 2.5), textcoords="offset points", fontsize=5.8, color=MUTED)
+        if xs.get("log"):
+            ax.set_xscale("log")
+        rho, _ = spearmanr(x[ok], gain[ok])
+        ax.set_title(f"Spearman ρ = {rho:.2f} (n = {int(ok.sum())})", fontsize=6.8, loc="left", color=INK)
+        ax.set_xlabel(xs["label"], fontsize=7)
+        rows += [{"figure": name, "x": xs["name"], "country": c, "x_value": x[c], "gain": gain[c], "spearman_rho": rho} for c in x[ok].index]
+    axes[0].set_ylabel(f"{cfg['metrics'][metric]['label']}:\nours vs TabICL (default)", fontsize=7)
+    finish(cfg, fig, name, rows)
+
+
+def fig_gain_combined(cfg, runs, name, fc):
+    """all three properties in one panel: x = raw WOFOST anomaly r, y = gain, colour = irrigated share, dot size = number of regions."""
+    from scipy.stats import spearmanr
+
+    style(cfg)
+    metric = fc["gain_metric"]
+    data, countries = collect(cfg, runs, fc, ["final"], "tabicl_default", metric)
+    gain = data["final"]["per_country"].reindex(countries)
+    p = country_properties(cfg, runs, fc, countries)
+    ok = gain.notna() & p["simulator_skill"].notna() & p["irrigation"].notna()
+    fig, ax = plt.subplots(figsize=(4.4, 3.0))
+    ax.axhline(0, color=INK, lw=0.6, zorder=1)
+    sc = ax.scatter(p["simulator_skill"][ok], gain[ok], s=8 + 0.8 * p["regions"][ok], c=p["irrigation"][ok], cmap="viridis_r", vmin=0, vmax=100,
+                    edgecolor="white", lw=0.6, zorder=3)
+    for c in gain[ok].index:
+        ax.annotate(c, (p["simulator_skill"][c], gain[c]), xytext=(4, 3), textcoords="offset points", fontsize=5.8, color=MUTED)
+    cb = fig.colorbar(sc, ax=ax, pad=0.02, fraction=0.05)
+    cb.set_label("Irrigated locations (%)", fontsize=7)
+    cb.ax.tick_params(labelsize=6.5)
+    for n in fc.get("size_legend", [10, 30, 90]):
+        ax.scatter([], [], s=8 + 0.8 * n, color="#bbbbbb", edgecolor="white", label=f"{n} regions")
+    ax.legend(frameon=False, fontsize=6.3, loc="lower right", labelspacing=0.9, borderpad=0.2)
+    rho, _ = spearmanr(p["simulator_skill"][ok], gain[ok])
+    ax.set_title(f"Spearman ρ (raw WOFOST anomaly r, gain) = {rho:.2f} (n = {int(ok.sum())})", fontsize=6.8, loc="left", color=INK)
+    ax.set_xlabel("Raw WOFOST anomaly r", fontsize=7)
+    ax.set_ylabel(f"{cfg['metrics'][metric]['label']}:\nours vs TabICL (default)", fontsize=7)
+    finish(cfg, fig, name, [{"figure": name, "country": c, "gain": gain[c], "raw_wofost_anomaly_r": p["simulator_skill"][c], "irrigated_pct": p["irrigation"][c],
+                             "regions": p["regions"][c]} for c in gain[ok].index])
+
+
+# ------------------------------------------------------------------------------------------------------------------------ maps
+MAP_SIZE = (3.4, 3.9)      # both maps: same size and extent, so they can sit side by side as (a) and (b)
+
+
+def laea(lon, lat):
+    """lon/lat (deg) -> EPSG:3035 (ETRS89-LAEA Europe: centre 52N 10E, false origin 4321000/3210000 m, GRS80), metres; Snyder's ellipsoidal formulas."""
+    a_, f = 6378137.0, 1 / 298.257222101
+    e = np.sqrt(2 * f - f * f)
+    lon, lat = np.radians(np.asarray(lon, float)), np.radians(np.asarray(lat, float))
+    lon0, lat0 = np.radians(10.0), np.radians(52.0)
+
+    def q(p):
+        return (1 - e * e) * (np.sin(p) / (1 - e * e * np.sin(p) ** 2) - np.log((1 - e * np.sin(p)) / (1 + e * np.sin(p))) / (2 * e))
+
+    qp, q0, q1 = q(np.pi / 2), q(lat0), q(lat)
+    Rq = a_ * np.sqrt(qp / 2)
+    beta, beta0 = np.arcsin(q1 / qp), np.arcsin(q0 / qp)
+    m0 = np.cos(lat0) / np.sqrt(1 - e * e * np.sin(lat0) ** 2)
+    D = a_ * m0 / (Rq * np.cos(beta0))
+    B = Rq * np.sqrt(2 / (1 + np.sin(beta0) * np.sin(beta) + np.cos(beta0) * np.cos(beta) * np.cos(lon - lon0)))
+    x = B * D * np.cos(beta) * np.sin(lon - lon0)
+    y = (B / D) * (np.cos(beta0) * np.sin(beta) - np.sin(beta0) * np.cos(beta) * np.cos(lon - lon0))
+    return x + 4321000.0, y + 3210000.0
+
+
+def _europe():
+    """country polygons (Natural Earth 50m, reduced to Europe + neighbours, data/europe_countries.geojson), projected to EPSG:3035: [(iso2 as in CY-Bench, [rings])]."""
+    import json
+
+    g = json.load(open(f"{HERE}/data/europe_countries.geojson"))
+    out = []
+    for f in g["features"]:
+        iso = {"GR": "EL"}.get(f["properties"]["iso2"], f["properties"]["iso2"])
+        rings = []
+        for poly in f["geometry"]["coordinates"]:
+            ll = np.array(poly[0])
+            rings.append(np.column_stack(laea(ll[:, 0], ll[:, 1])))     # exterior rings only
+        out.append((iso, rings))
+    return out
+
+
+def study_extent(cfg, margin=0.04):
+    """EPSG:3035 bounding box of the evaluated countries plus a small margin: (xmin, xmax, ymin, ymax)."""
+    eur = dict(_europe())
+    pts = np.vstack([r for c in cfg["countries_eu"] for r in eur[c]])
+    x0, y0, x1, y1 = pts[:, 0].min(), pts[:, 1].min(), pts[:, 0].max(), pts[:, 1].max()
+    dx, dy = (x1 - x0) * margin, (y1 - y0) * margin
+    return x0 - dx, x1 + dx, y0 - dy, y1 + dy
+
+
+def _frame_map(ax, extent):
+    ax.set_xlim(extent[0], extent[1])
+    ax.set_ylim(extent[2], extent[3])
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+
+def _ring_area_centroid(r):
+    x, y = r[:, 0], r[:, 1]
+    x1, y1 = np.roll(x, -1), np.roll(y, -1)
+    cr = x * y1 - x1 * y
+    A = cr.sum() / 2
+    return abs(A), ((x + x1) * cr).sum() / (6 * A), ((y + y1) * cr).sum() / (6 * A)
+
+
+def _land(ax, extent, face="#f2f2f2"):
+    from matplotlib.collections import PolyCollection
+
+    for _, rings in _europe():
+        ax.add_collection(PolyCollection(rings, facecolor=face, edgecolor="white", linewidth=0.4, zorder=1))
+    _frame_map(ax, extent)
+
+
+def fig_map_performance(cfg, runs, name, fc):
+    """NRMSE reduction of our model over default TabICL per country (diverging, symmetric around 0; not evaluated countries very light grey)."""
+    import matplotlib as mpl
+    from matplotlib.collections import PolyCollection
+
+    style(cfg)
+    data, countries = collect(cfg, runs, fc, ["final"], "tabicl_default", "nrmse")
+    gain = data["final"]["per_country"].reindex(countries)
+    extent = study_extent(cfg)
+    lim = fc.get("limit", 25)
+    cmap, norm = plt.get_cmap("RdBu"), mpl.colors.TwoSlopeNorm(vmin=-lim, vcenter=0, vmax=lim)
+    fig, ax = plt.subplots(figsize=MAP_SIZE)
+    eur = _europe()
+    for iso, rings in eur:
+        ax.add_collection(PolyCollection(rings, facecolor=cmap(norm(gain[iso])) if iso in gain.index else "#f2f2f2", edgecolor="white", linewidth=0.5, zorder=1))
+    for iso, rings in eur:                     # codes, small; left out for the smallest countries
+        if iso not in gain.index:
+            continue
+        A, cx, cy = max((_ring_area_centroid(r) for r in rings), key=lambda t: t[0])
+        if A < fc.get("min_label_area_km2", 45000) * 1e6:
+            continue
+        r_, g_, b_, _ = cmap(norm(gain[iso]))
+        ax.text(cx, cy, iso, ha="center", va="center", fontsize=5.5, color="white" if 0.299 * r_ + 0.587 * g_ + 0.114 * b_ < 0.5 else "#555555", zorder=3)
+    _frame_map(ax, extent)
+    cb = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, orientation="horizontal", fraction=0.035, pad=0.01, aspect=30,
+                      ticks=np.arange(-20, 21, 10))
+    cb.set_label("NRMSE reduction vs default TabICL (%)", fontsize=6.8)
+    cb.ax.tick_params(labelsize=6.3, length=2)
+    cb.outline.set_visible(False)
+    finish(cfg, fig, name, [{"figure": name, "country": c, "nrmse_reduction_pct": gain[c]} for c in countries])
+
+
+def fig_map_density(cfg, runs, name, fc):
+    """pretraining data density: the simulated locations binned on a fine grid in EPSG:3035, Gaussian smoothed, filled contours (single hue, light = sparse)."""
+    import matplotlib as mpl
+    from scipy.ndimage import gaussian_filter
+
+    style(cfg)
+    man = pd.read_csv(fc["manifest"], usecols=["location_index", "longitude", "latitude", "status"])
+    loc = man[man.status == "success"].drop_duplicates("location_index")
+    x, y = laea(loc.longitude.values, loc.latitude.values)
+    extent = study_extent(cfg)
+    n = fc.get("grid", 300)
+    h, xe, ye = np.histogram2d(x, y, bins=n, range=[[extent[0], extent[1]], [extent[2], extent[3]]])
+    d = gaussian_filter(h.T, sigma=fc.get("sigma", 3))
+    xc, yc = (xe[:-1] + xe[1:]) / 2, (ye[:-1] + ye[1:]) / 2
+    lo = fc.get("mask", 0.02) * d.max()
+    levels = np.linspace(lo, d.max(), fc.get("levels", 8) + 1)
+    base = plt.get_cmap("Greens")
+    cmap = mpl.colors.ListedColormap(base(np.linspace(0.18, 0.95, fc.get("levels", 8))))
+    fig, ax = plt.subplots(figsize=MAP_SIZE)
+    _land(ax, extent)
+    cs = ax.contourf(xc, yc, np.ma.masked_less(d, lo), levels=levels, cmap=cmap, extend="max", zorder=2)
+    ax.contour(xc, yc, d, levels=[lo], colors="#9a9a9a", linewidths=0.4, zorder=3)
+    cb = fig.colorbar(cs, ax=ax, orientation="horizontal", fraction=0.035, pad=0.01, aspect=30, ticks=[levels[0], levels[-1]])
+    cb.ax.set_xticklabels(["low", "high"])
+    cb.set_label("Density of simulated locations", fontsize=6.8)
+    cb.ax.tick_params(labelsize=6.3, length=0)
+    cb.outline.set_visible(False)
+    print(f"  {len(loc):,} locations; grid {n}x{n} over {(extent[1]-extent[0])/1e3:.0f} x {(extent[3]-extent[2])/1e3:.0f} km, sigma {fc.get('sigma', 3)} cells")
+    finish(cfg, fig, name, [{"figure": name, "x_3035": a, "y_3035": b} for a, b in zip(x, y)])
+
+
+KINDS = {"rq1a": fig_rq1a, "rq1b": fig_rq1b, "ladder_table": fig_ladder_table, "importance": fig_importance, "importance_dots": fig_importance_dots, "gain_scatter": fig_gain_scatter, "gain_combined": fig_gain_combined, "map_performance": fig_map_performance, "map_density": fig_map_density, "bars": base.fig_bars}
 
 
 def main(only=()):

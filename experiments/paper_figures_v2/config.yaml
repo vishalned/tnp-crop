@@ -5,12 +5,13 @@
 # over seeds (none for single runs); NRMSE as a reduction in % relative to a reference run, correlations as differences (rq1a) or as they are (rq1b).
 
 output_dir: experiments/paper_figures_v2/figures
-formats: [png]
+formats: [png, pdf]
 style: {font_size: 7.5, panel_size: [3.0, 2.3], dpi: 300}
 
 metrics:
   nrmse:      {label: "NRMSE reduction (%)", column: nrmse, mode: reduction, fmt: "{:+.1f}"}
   anomaly_r:  {label: "Δ anomaly r", column: anomaly_r, mode: delta, fmt: "{:+.3f}"}
+  delta_temporal_r: {label: "Δ temporal r", column: temporal_r, mode: delta, fmt: "{:+.3f}"}
   spatial_r:  {label: "Spatial r", column: spatial_r, mode: delta, fmt: "{:.2f}"}
   temporal_r: {label: "Temporal r", column: temporal_r, mode: delta, fmt: "{:.2f}"}
 
@@ -18,21 +19,21 @@ metrics:
 models:
   mean_baseline:  {label: "Average\nyield",       experiment: cybench_dashboard, setting: "average_yield:dashboard", color: "#8d8d8d"}
   lpjml:          {label: "LPJmL",                experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#eda100"}
-  wofost_calibrated: {label: "WOFOST\ncalibrated", experiment: wofost_baseline, setting: "wofost:calibrated_omfix", color: "#f6cf6b"}   # our simulated yields (OM-fix soil) with lpjml_bc's per-region correction
+  wofost_calibrated: {label: "WOFOST", experiment: wofost_baseline, setting: "wofost:calibrated_omfix", color: "#f6cf6b"}   # our simulated yields (OM-fix soil) with lpjml_bc's per-region correction
   random_forest:  {label: "Random\nforest",       experiment: exp_10_supervised_baselines, setting: "random_forest:tuned", color: "#a79df0"}
-  lightgbm:       {label: "LightGBM",             experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#6250d6"}
+  lightgbm:       {label: "Light\nGBM",            experiment: exp_10_supervised_baselines, setting: "lightgbm:tuned", color: "#6250d6"}
   lstm:           {label: "LSTM",                 experiment: exp_10_supervised_baselines, setting: "lstm_lf:tuned", color: "#e34948"}
   transformer:    {label: "Trans-\nformer",       experiment: exp_10_supervised_baselines, setting: "transformer_lf:tuned", color: "#f0a3a2"}
   tabicl_default: {label: "TabICL\n(default)",    experiment: exp_1_eu_grid_dense_omfix, setting: "tabicl:tabicl_default_single", color: "#1baf7a"}
   scm_control:    {label: "SCM\ncontrol",         experiment: exp_2c_scm_control_loguniform, setting: "tabicl_wofost:scm", color: "#eb6834"}
   loguniform:     {label: "Log-uniform\n(real yields)", experiment: exp_2a_loguniform_points, setting: "tabicl_wofost:wofost", color: "#8fbbea"}
   permuted_old:   {label: "Permuted yields\n(1 seed)", experiment: sanity_permuted_yields, setting: "tabicl_wofost:wofost", color: "#d9609a"}
-  permuted_yields: {label: "Permuted yields\n(3 seeds)", experiment: exp_13_permuted_yields_final, setting: "tabicl_wofost:wofost", color: "#d9609a"}
+  permuted_yields: {label: "Permuted\nyields", experiment: exp_13_permuted_yields_final, setting: "tabicl_wofost:wofost", color: "#d9609a"}
   final:          {label: "Ours",                 experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
 
 groups:                       # the order and grouping of the models in rq1a / rq1b
   - {label: "Process-based",     models: [lpjml, wofost_calibrated]}
-  - {label: "Supervised ML",     models: [random_forest, lightgbm]}
+  - {label: "Classical ML",     models: [random_forest, lightgbm]}
   - {label: "Deep learning",     models: [lstm, transformer]}
   - {label: "Tabular FMs",       models: [tabicl_default, final]}
 
@@ -59,23 +60,33 @@ figures:
       - {label: "+ irrigation map (= ours)", experiment: exp_8_irrigation_map_tsum, setting: "tabicl_wofost:wofost"}
   # RQ3a: grouped permutation importance of the final model (3 pretraining seeds), default TabICL next to it for contrast
   rq3a:
-    kind: importance
-    top: 16                 # all 16 single-variable groups
-    orientation: vertical
-    scale: 1                # 1 = the raw difference in NRMSE; 100 = percentage points
+    kind: importance_dots    # (kind: importance = the earlier bar version, raw delta NRMSE)
+    sections:               # rows grouped by type, in this order
+      - {label: "Static",      groups: [static]}
+      - {label: "Vegetation",  groups: [fpar, cum_fpar]}
+      - {label: "Temperature", groups: [gdd, cum_gdd, tmin, tavg, tmax]}
+      - {label: "Water",       groups: [prec, cum_prec, cwb, cum_cwb, ssm, rsm, et0]}
+      - {label: "Radiation",   groups: [rad]}
     countries: [DE, FR, IT, ES, RO, HU, PL]
     models:
       - {label: "Ours", color: "#2a78d6", parts: [final_seed0, final_seed1, final_seed2]}
       - {label: "TabICL (default)", color: "#1baf7a", parts: [default_tabicl]}
-    group_labels: {static: "static features", fpar: "fPAR", cum_fpar: "cum. fPAR", ssm: "topsoil moisture", rsm: "root-zone moisture", cum_gdd: "cum. GDD",
+    group_labels: {static: "Static features", fpar: "fPAR", cum_fpar: "cum. fPAR", ssm: "topsoil moisture", rsm: "root-zone moisture", cum_gdd: "cum. GDD",
                    gdd: "GDD", tavg: "T mean", tmin: "T min", tmax: "T max", rad: "radiation", prec: "precipitation", cum_prec: "cum. precipitation",
                    cwb: "water balance", cum_cwb: "cum. water balance", et0: "ET0"}
+  # side plots: what explains where our model gains over default TabICL? one dot per country (18 EU); y = NRMSE reduction of ours vs default TabICL
+  side_gain_properties: {kind: gain_scatter, gain_metric: nrmse, countries: eu, simulator_skill: {experiment: wofost_baseline, setting: "wofost:raw_eu_grid_dense", column: anomaly_r},
+    x: [{name: irrigation, label: "Irrigated locations (%)"}, {name: simulator_skill, label: "Raw WOFOST anomaly r"}, {name: regions, label: "Number of regions", log: true}]}
+  side_gain_combined: {kind: gain_combined, gain_metric: delta_temporal_r, countries: eu, simulator_skill: {experiment: wofost_baseline, setting: "wofost:raw_eu_grid_dense", column: anomaly_r}}
+  # maps (Natural Earth 50m borders, data/europe_countries.geojson): default TabICL's NRMSE and our gain per country; pretraining locations per 0.1 degree cell
+  side_map_performance: {kind: map_performance, countries: eu, limit: 25}
+  side_map_density: {kind: map_density, manifest: /projects/prjs1788/tnp-crop/wofost_eu_grid_dense_omfix/dataset_manifest.csv, grid: 300, sigma: 3, levels: 8, mask: 0.02}
   # RQ3b: sanity test, mean performance after pretraining with the yields shuffled within every table (the earlier 1-seed run on the dense EU grid + log-uniform table),
   # next to its real-yields twin (log-uniform, same table), the SCM control and ours; reference default TabICL.
   # (for the 3-seed run on the final table, exp_13: methods [scm_control, permuted_yields, final])
   rq3b_earlier_table: {kind: bars, reference: tabicl_default, methods: [scm_control, loguniform, permuted_old, final], metrics: [nrmse, anomaly_r], countries: eu}
   # RQ3b: the same sanity test on the final table (exp_13): the yields shuffled within every table, 3 seeds, next to the SCM control and ours; reference default TabICL
-  rq3b: {kind: bars, reference: tabicl_default, methods: [scm_control, permuted_yields, final], metrics: [nrmse, anomaly_r], countries: eu}
+  rq3b: {kind: bars, reference: tabicl_default, methods: [scm_control, permuted_yields, final], metrics: [nrmse], countries: eu}
   # RQ4: generalisation (as in experiments/paper_figures): new regions and a new crop, our model against default TabICL, one bar per country and the mean
   rq4_regions: {kind: bars, reference: tabicl_default, methods: [random_forest, lightgbm, lstm, transformer, scm_control, final], metrics: [nrmse, anomaly_r],
                 countries: [US, SN, ZA], layout: per_country, labels: {final: "Ours", random_forest: "Random forest", transformer: "Transformer"},
