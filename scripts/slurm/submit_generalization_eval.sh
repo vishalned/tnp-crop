@@ -13,6 +13,7 @@
 #   CKPT_EXP / CKPT_TAG (checkpoints $ROOT/nanotabicl/$CKPT_EXP/${CKPT_TAG}_seed$s/last.pt; default exp_8_irrigation_map_tsum / wofost),
 #   OUT_TAG (benchmark tag prefix of the trained model; default $CKPT_TAG), SKIP_DEFAULT=1 (no default TabICL run), SKIP_TRAINED=1,
 #   HORIZON (eos), ORDER_SEED (TNP_GROUP_ORDER_SEED: feature groups in a random order; adds _order$ORDER_SEED to the tags, before _seed).
+#   AFTER=<jobid[:jobid...]> (the jobs wait for these, e.g. the training runs).
 #   The horizon is not part of the setting name: use one NAME per horizon.
 
 set -euo pipefail
@@ -41,7 +42,7 @@ SNAP=$ROOT/code_snapshots/${NAME}_$(date +%Y%m%d_%H%M%S)
 jobs=()
 run() {  # run <tag> <model> <overrides...>
     local tag=$1 model=$2; shift 2
-    j=$(cd "$BENCH" && $SBATCH --parsable --time=$TIME --job-name="$NAME-$tag" --output="$LOGS/cybench_${tag}_%j.out" --error="$LOGS/cybench_${tag}_%j.err" \
+    j=$(cd "$BENCH" && $SBATCH --parsable ${AFTER:+--dependency=afterok:$AFTER} --time=$TIME --job-name="$NAME-$tag" --output="$LOGS/cybench_${tag}_%j.out" --error="$LOGS/cybench_${tag}_%j.err" \
         --export="ALL,NAME=$NAME,TAG=$tag,MODEL=$model,CROP=$CROP,COUNTRIES=$COUNTRIES,HORIZON=$HORIZON,TNP_GROUP_ORDER_SEED=$ORDER_SEED,PYTHONPATH=$SNAP" \
         cybench/runs/tabicl_wofost/run_europe.sh "$@")
     echo "$tag: $j"; jobs+=("$j")
