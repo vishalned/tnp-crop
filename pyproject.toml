@@ -34,6 +34,9 @@ dev = [
   "pytest",
   "pre-commit",
 ]
+kumo = [
+    "structured-data-models>=0.4.0 ; python_full_version >= '3.11'",
+]
 
 [tool.pytest.ini_options]
 addopts = [

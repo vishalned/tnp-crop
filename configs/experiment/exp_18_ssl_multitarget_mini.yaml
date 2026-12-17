@@ -1,0 +1,13 @@
+# @package _global_
+# Self-supervised pretraining from scratch with a multi-target mini model: the target of every table is all time steps of a hidden weather /
+# soil variable (exp_14's best from-scratch recipe: one stage, 12k steps, lr 3e-4; 1 seed). At evaluation yield is target slot 0.
+defaults:
+  - /transform@transforms.ssl: ssl_multitarget
+  - override /model: scratch_mini_multitarget
+  - override /recipe: scratch_onestage
+  - override /sampler: loguniform
+name: exp_18_ssl_multitarget_mini/ssl_mt_seed${seed}
+recipe:
+  lr: 3.0e-4
+data:
+  table: ${paths.tables.irrigation_map_tsum}

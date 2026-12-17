@@ -1,0 +1,5 @@
+# @package model
+# The mini model (embed 64, blocks 2/2/4, 4 heads) from scratch with the multi-target label embeddings and head (nanotabicl/multitarget.py).
+init: scratch
+size: mini
+target_slots: 9

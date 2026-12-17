@@ -1,0 +1,9 @@
+# @package _global_
+# Random horizon: the final setup (exp_8: irrigation map + TSUM table, log-uniform points), with the features of half of the batches cut at
+# middle-of-season instead of the end of season (3 seeds). Validation stays at eos. Evaluated at eos and at middle-of-season (exp_19 README).
+defaults:
+  - override /sampler: loguniform
+  - override /source: horizon_mix
+name: exp_19_horizon_mix/hmix_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

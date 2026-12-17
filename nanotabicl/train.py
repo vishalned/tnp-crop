@@ -48,9 +48,15 @@ from nanotabicl.sources import build_streams, choose_source
 
 
 def pinball_loss(quantiles: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
-    """Mean pinball loss of [B, n, q] quantiles at levels linspace(0, 1, q + 2)[1:-1] against [B, n] targets."""
+    """Mean pinball loss of [B, n, (slots,) q] quantiles at levels linspace(0, 1, q + 2)[1:-1] against [B, n, (slots)] targets. Missing
+    targets (NaN: target slots that a table doesn't use, multi-target model) are left out of the mean."""
     q = quantiles.shape[-1]
     alphas = torch.linspace(0, 1, q + 2, device=quantiles.device, dtype=quantiles.dtype)[1:-1]
+    present = torch.isfinite(target)
+    if not bool(present.all()):
+        errors = torch.where(present, target, torch.zeros_like(target)).unsqueeze(-1) - quantiles
+        losses = torch.maximum(alphas * errors, (alphas - 1) * errors).mean(-1)
+        return (losses * present).sum() / present.sum().clamp(min=1)
     errors = target.unsqueeze(-1) - quantiles
     return torch.maximum(alphas * errors, (alphas - 1) * errors).mean()
 
@@ -168,7 +174,7 @@ def train(cfg: DictConfig) -> None:
     with open(os.path.join(out_dir, "config.json"), "w") as f:
         json.dump(resolved, f, indent=2)
 
-    model, model_config = checkpoint.build_model(cfg.model.init, cfg.model.size, cfg.hf_cache_dir)
+    model, model_config = checkpoint.build_model(cfg.model.init, cfg.model.size, cfg.hf_cache_dir, cfg.model.get("target_slots"))
     if model_config.get("max_classes", 0) != 0:
         raise ValueError("This loop trains regression; use a regression checkpoint (max_classes=0).")
     model.to(device).train()

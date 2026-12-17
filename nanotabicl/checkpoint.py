@@ -139,6 +139,15 @@ def load_official(path: str) -> NanoTabICLv2:
     return model
 
 
+def make_model(model_config: dict):
+    """The model of a `model_config`: NanoTabICL, or the multi-target variant if the config has `target_slots` (nanotabicl/multitarget.py)."""
+    if model_config.get("target_slots"):
+        from nanotabicl.multitarget import MultiTargetNanoTabICL
+
+        return MultiTargetNanoTabICL(**model_config)
+    return NanoTabICL(**model_config)
+
+
 def save(path: str, model: NanoTabICLv2, model_config: dict, **extra) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     torch.save({"model_config": model_config, "state_dict": model.state_dict(), **extra}, path)
@@ -147,26 +156,28 @@ def save(path: str, model: NanoTabICLv2, model_config: dict, **extra) -> None:
 def load(path: str) -> tuple:
     """(model, checkpoint dict) from a checkpoint written by `save`."""
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
-    model = NanoTabICL(**ckpt["model_config"])
+    model = make_model(ckpt["model_config"])
     model.load_state_dict(ckpt["state_dict"])
     return model, ckpt
 
 
-def build_model(init: str, size: str = "small", cache_dir: Optional[str] = None) -> tuple:
+def build_model(init: str, size: str = "small", cache_dir: Optional[str] = None, target_slots: Optional[int] = None) -> tuple:
     """(model, model_config) for `--init`:
 
     - "official": the official TabICLv2 regression checkpoint (downloaded if needed);
-    - "scratch": random init at `size` ("small" or "base" = the official dimensions);
+    - "scratch": random init at `size` ("small" or "base" = the official dimensions); with `target_slots`, the multi-target model;
     - a file path: an official checkpoint (has "config") or one of ours (has "model_config").
     """
     if init == "official":
         init = download_official(cache_dir=cache_dir)
     if init == "scratch":
-        config = dict(SIZES[size])
-        return NanoTabICL(**config), config
+        config = dict(SIZES[size], **({"target_slots": target_slots} if target_slots else {}))
+        return make_model(config), config
+    if target_slots:
+        raise ValueError("target_slots (the multi-target model) is only for init=scratch.")
     ckpt = torch.load(init, map_location="cpu", weights_only=False)
     if "model_config" in ckpt:
-        model = NanoTabICL(**ckpt["model_config"])
+        model = make_model(ckpt["model_config"])
         model.load_state_dict(ckpt["state_dict"])
         return model, ckpt["model_config"]
     return load_official(init), nano_config_from_official(ckpt["config"])

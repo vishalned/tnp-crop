@@ -1,0 +1,9 @@
+# @package _global_
+# Self-supervised continued pretraining: the final setup (exp_8: official weights, irrigation map + TSUM table, log-uniform points, 2000 steps),
+# but the target of every table is one time step of a hidden weather / soil variable instead of yield (3 seeds). Validation is still on yield.
+defaults:
+  - /transform@transforms.ssl: ssl_target
+  - override /sampler: loguniform
+name: exp_18_ssl_continued/ssl_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

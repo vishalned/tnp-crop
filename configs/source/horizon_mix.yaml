@@ -1,0 +1,10 @@
+# @package source
+# Crop batches only, at two horizons: in half of the steps the features are cut at middle-of-season instead of data.horizon (eos) (exp_19).
+prior_fraction: 0.0     # share of steps with prior tables (0 = crop only, 1 = prior only)
+prior_shapes: random       # random | matched (the crop sampler's shapes)
+shape_seed_offset: 0
+prior_max_rows: 1024
+prior_max_features: 100
+num_workers: 4          # DataLoader workers (the prior is CPU-bound)
+mix_horizons: [middle-of-season]   # other horizons of the crop batches (one per batch)
+horizon_fraction: 0.5              # share of the crop steps at one of mix_horizons

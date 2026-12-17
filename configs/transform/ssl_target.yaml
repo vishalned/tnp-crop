@@ -1,0 +1,3 @@
+# Self-supervised target (exp_18a): per batch, one time step of a random weather / soil variable is the target and that variable (with its
+# cumulative twin) is removed from the inputs; yields are not used. Use: +transform@transforms.ssl=ssl_target
+_target_: nanotabicl.transforms.SelfSupervisedTarget

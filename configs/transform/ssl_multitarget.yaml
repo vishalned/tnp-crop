@@ -1,0 +1,5 @@
+# Self-supervised multi-target (exp_18b, with the multi-target model, model.target_slots): per batch, all time steps of a random weather / soil
+# variable are the targets (up to `slots`, NaN-padded; a random subset in half of the batches) and that variable (with its cumulative twin) is
+# removed from the inputs; yields are not used. Use: +transform@transforms.ssl=ssl_multitarget
+_target_: nanotabicl.transforms.SelfSupervisedMultiTarget
+slots: 9
