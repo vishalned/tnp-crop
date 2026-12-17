@@ -1,0 +1,10 @@
+# exp_17: Kumo Tabular (small, 28.5M), zero-shot and continued on WOFOST like our model (exp_8 recipe).
+- file: kumo.png
+  title: "Kumo Tabular vs TabICLv2: official weights and continued on WOFOST (EU maize)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default}
+    - {use: irrigation_map_tsum, label: "TabICLv2 continued (our model)"}
+    - {label: "Kumo zero-shot", experiment: exp_17_kumo_continued, setting: "tabicl_wofost:kumo_zeroshot", color: "#b8a3d9"}
+    - {label: "Kumo continued", experiment: exp_17_kumo_continued, setting: "tabicl_wofost:kumo", color: "#6a3fb0"}

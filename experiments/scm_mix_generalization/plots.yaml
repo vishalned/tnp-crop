@@ -1,0 +1,28 @@
+# exp_20: SCM prior tables mixed into the final WOFOST pretraining (25 % / 50 % of the steps); EU maize, new regions, wheat.
+- file: eu_maize.png
+  title: "SCM mixing: EU maize (18 countries)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default}
+    - {use: irrigation_map_tsum, label: "Our model (0 % SCM)"}
+    - {label: "25 % SCM", experiment: exp_20_scm_mix_25, setting: "tabicl_wofost:mix", color: "#8fbf8a"}
+    - {label: "50 % SCM", experiment: exp_20_scm_mix_50, setting: "tabicl_wofost:mix", color: "#3f8f3a"}
+- file: new_regions.png
+  title: "SCM mixing: new regions (US, SN, ZA maize)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default, experiment: exp_11_new_regions}
+    - {use: irrigation_map_tsum, label: "Our model (0 % SCM)", experiment: exp_11_new_regions}
+    - {label: "25 % SCM", experiment: exp_20_scm_mix_new_regions, setting: "tabicl_wofost:mix25", color: "#8fbf8a"}
+    - {label: "50 % SCM", experiment: exp_20_scm_mix_new_regions, setting: "tabicl_wofost:mix50", color: "#3f8f3a"}
+- file: wheat.png
+  title: "SCM mixing: wheat (European countries)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default, experiment: exp_12_wheat}
+    - {use: irrigation_map_tsum, label: "Our model (0 % SCM)", experiment: exp_12_wheat}
+    - {label: "25 % SCM", experiment: exp_20_scm_mix_wheat, setting: "tabicl_wofost:mix25", color: "#8fbf8a"}
+    - {label: "50 % SCM", experiment: exp_20_scm_mix_wheat, setting: "tabicl_wofost:mix50", color: "#3f8f3a"}

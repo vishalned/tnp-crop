@@ -1,0 +1,17 @@
+# exp_19: mid-season prediction (features cut at middle-of-season), and a model trained with a random horizon (half eos, half mid-season).
+- file: midseason.png
+  title: "Mid-season prediction (EU maize)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {label: "TabICL default", experiment: exp_19_midseason, setting: "tabicl:tabicl_default_single", color: "#7a7a7a"}
+    - {label: "Our model (trained at eos)", experiment: exp_19_midseason, setting: "tabicl_wofost:wofost", color: "#2a78d6"}
+    - {label: "Random-horizon model", experiment: exp_19_midseason, setting: "tabicl_wofost:hmix", color: "#e08a2c"}
+- file: eos.png
+  title: "End-of-season prediction (EU maize)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default}
+    - {use: irrigation_map_tsum, label: "Our model (trained at eos)"}
+    - {label: "Random-horizon model", experiment: exp_19_horizon_mix, setting: "tabicl_wofost:hmix", color: "#e08a2c"}

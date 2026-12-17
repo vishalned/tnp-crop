@@ -1,0 +1,19 @@
+# exp_18: self-supervised pretraining (target = a hidden weather / soil variable, never yield).
+- file: ssl_continued.png
+  title: "SSL continued pretraining (target: one time step of a hidden variable) vs yield-supervised"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default}
+    - {use: irrigation_map_tsum, label: "Our model (yield target)"}
+    - {label: "SSL continued", experiment: exp_18_ssl_continued, setting: "tabicl_wofost:ssl", color: "#3a9e6b"}
+- file: ssl_multitarget_mini.png
+  title: "Mini model (3.1M) from scratch: multi-target SSL vs yield-supervised WOFOST and SCM (1 seed)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default}
+    - {use: irrigation_map_tsum, label: "Our model (continued, yield)"}
+    - {label: "Mini, WOFOST yield (exp_14)", experiment: exp_14_scratch, setting: "tabicl_wofost:mini_wofost_lr3e-4", color: "#9cc3ee"}
+    - {label: "Mini, SCM (exp_14)", experiment: exp_14_scratch, setting: "tabicl_wofost:mini_scm_lr3e-4", color: "#f2c9a0"}
+    - {label: "Mini, multi-target SSL", experiment: exp_18_ssl_multitarget_mini, setting: "tabicl_wofost:ssl_mt", color: "#3a9e6b"}

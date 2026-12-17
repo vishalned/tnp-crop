@@ -1,0 +1,23 @@
+# exp_16: feature groups (16 modalities: one per weather / soil variable, plus static) in 3 random orders at inference; time blocks keep their order.
+- file: modality_order.png
+  title: "Modality order at inference: original vs shuffled (mean of 3 random group orders)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default, label: "TabICL default, original order"}
+    - {label: "TabICL default, shuffled", experiment: exp_16_modality_order, color: "#c4c4c4",
+       setting: ["tabicl:tabicl_default_single_order1", "tabicl:tabicl_default_single_order2", "tabicl:tabicl_default_single_order3"]}
+    - {use: irrigation_map_tsum, label: "Our model, original order"}
+    - {label: "Our model, shuffled", experiment: exp_16_modality_order, color: "#9cc3ee",
+       setting: ["tabicl_wofost:wofost_order1", "tabicl_wofost:wofost_order2", "tabicl_wofost:wofost_order3"]}
+- file: modality_order_kumo.png
+  title: "Modality order at inference, Kumo Tabular: original vs shuffled (mean of 3 random group orders)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {label: "Kumo zero-shot, original order", experiment: exp_17_kumo_continued, setting: "tabicl_wofost:kumo_zeroshot", color: "#b8a3d9"}
+    - {label: "Kumo zero-shot, shuffled", experiment: exp_16_modality_order, color: "#ddd2ee",
+       setting: ["tabicl_wofost:kumo_zeroshot_order1", "tabicl_wofost:kumo_zeroshot_order2", "tabicl_wofost:kumo_zeroshot_order3"]}
+    - {label: "Kumo continued, original order", experiment: exp_17_kumo_continued, setting: "tabicl_wofost:kumo", color: "#6a3fb0"}
+    - {label: "Kumo continued, shuffled", experiment: exp_16_modality_order, color: "#a58bd0",
+       setting: ["tabicl_wofost:kumo_order1", "tabicl_wofost:kumo_order2", "tabicl_wofost:kumo_order3"]}
