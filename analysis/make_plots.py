@@ -27,11 +27,15 @@ def main(only=()):
             continue
         for plot in yaml.safe_load(open(spec)):
             entries = []
-            for r in plot["runs"]:
-                r = dict(named[r]) if isinstance(r, str) else {**named.get(r.get("use"), {}), **{k: v for k, v in r.items() if k != "use"}}
-                entries.append({"label": r["label"], "color": r["color"],
-                                "values": values(runs, r["experiment"], r["setting"], plot.get("seed", "mean")),
-                                "std": seed_std(runs, r["experiment"], r["setting"]) if plot.get("errorbars") or plot.get("style") == "simple" else None})
+            try:
+                for r in plot["runs"]:
+                    r = dict(named[r]) if isinstance(r, str) else {**named.get(r.get("use"), {}), **{k: v for k, v in r.items() if k != "use"}}
+                    entries.append({"label": r["label"], "color": r["color"],
+                                    "values": values(runs, r["experiment"], r["setting"], plot.get("seed", "mean")),
+                                    "std": seed_std(runs, r["experiment"], r["setting"]) if plot.get("errorbars") or plot.get("style") == "simple" else None})
+            except KeyError as err:  # a run without results yet (still running): skip this plot
+                print(f"{path}/figures/{plot['file']}: skipped, {err}")
+                continue
             out = f"{ROOT}/experiments/{path}/figures/{plot['file']}"
             if plot.get("style") == "simple":
                 summary = draw_simple(entries, out, plot["title"], metrics=tuple(plot.get("metrics", ("nrmse", "r2", "temporal_r"))),

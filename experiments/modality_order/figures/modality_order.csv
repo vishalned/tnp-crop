@@ -1,0 +1,5 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+"TabICL default, original order",0.2142,-0.0748,0.6086,,,
+"TabICL default, shuffled",0.213,-0.0585,0.5936,0.0003,0.0044,0.0081
+"Our model, original order",0.2004,0.0786,0.7015,0.0014,0.0164,0.015
+"Our model, shuffled",0.2037,0.0335,0.661,0.002,0.034,0.0243
