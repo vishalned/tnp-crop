@@ -10,7 +10,7 @@ Columns are CY-Bench's tabular features `<variable>_<stat>_<block>` plus the sta
 
 import numpy as np
 
-from nanotabicl.cybench_features import SOURCES, STATIC_FEATURES, variable_of
+from nanotabicl.column_order import column_group  # noqa: F401  (re-exported)
 
 # family group -> single groups it merges
 FAMILIES = {
@@ -19,18 +19,6 @@ FAMILIES = {
     "fam_fpar": ["fpar", "cum_fpar"],
     "fam_water_balance": ["cwb", "cum_cwb"],
 }
-
-_STAT_TO_VARIABLE = {f"{var}_{stat}": var for _, _, stats in SOURCES.values() for var, ss in stats.items() for stat in ss}
-
-
-def column_group(name: str) -> str:
-    """Single-view group of a column name."""
-    if name in STATIC_FEATURES:
-        return "static"
-    key = variable_of(name)
-    if key not in _STAT_TO_VARIABLE:
-        raise KeyError(f"Column {name!r} belongs to no group.")
-    return _STAT_TO_VARIABLE[key]
 
 
 def build_groups(names: list) -> dict:
