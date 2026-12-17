@@ -138,3 +138,57 @@ def test_multitarget_checkpoint_round_trip(tmp_path):
     again, _ = checkpoint.build_model(str(tmp_path / "m.pt"))
     x, y = torch.randn(1, 10, 5), torch.randn(1, 6)
     assert torch.equal(model(x, y), again(x, y))
+
+
+# ----- exp_17: Kumo Tabular adapter
+
+
+def test_kumo_preprocessing_equals_the_recipe_processors():
+    sdm = pytest.importorskip("sdm")
+    import torch
+
+    import sdm.processing as sp
+    from nanotabicl.kumo import preprocess
+
+    torch.manual_seed(0)
+    x = torch.randn(1, 60, 6, dtype=torch.float64) * torch.tensor([1, 10, 0.1, 5, 1, 1], dtype=torch.float64)
+    x[0, 50, 1] = 500.0  # an outlier in a query row, and one in a context row
+    x[0, 3, 3] = -80.0
+    n_train = 40
+    steps = sp.Sequential(sp.Cast(torch.float64), sp.Standardize(eps=1e-6), sp.Clip(-100.0, 100.0), sp.ClipSigma(threshold=4.0, method="log"))
+    table = sdm.TableTensor.from_tensor(x[0])
+    steps.fit(sdm.TableTensor.from_tensor(x[0, :n_train]))
+    expected = steps.transform(table).numerical.float()
+    assert torch.allclose(preprocess(x.float(), n_train)[0], expected, atol=1e-5)
+
+
+def test_kumo_adapter_shapes_and_checkpoint_round_trip(tmp_path):
+    pytest.importorskip("sdm")
+    import os
+
+    import torch
+
+    from nanotabicl import checkpoint
+
+    if not os.path.isdir(os.environ.get("HF_HOME", "/projects/prjs1788/tnp-crop/hf_cache")):
+        pytest.skip("no Kumo weights cache")
+    os.environ.setdefault("HF_HOME", "/projects/prjs1788/tnp-crop/hf_cache")
+    model, config = checkpoint.build_model("kumo", "small")
+    assert 28.0 < sum(p.numel() for p in model.parameters()) / 1e6 < 29.0
+    x, y = torch.randn(2, 30, 8), torch.randn(2, 20)
+    with torch.no_grad():
+        out = model(x, y)
+    assert out.shape == (2, 10, 999) and torch.isfinite(out).all()
+    checkpoint.save(str(tmp_path / "k.pt"), model, config)
+    again, _ = checkpoint.build_model(str(tmp_path / "k.pt"))
+    with torch.no_grad():
+        assert torch.allclose(again(x, y), out)
+
+
+def test_multitarget_mini_has_about_the_parameters_of_the_mini_model():
+    from nanotabicl import checkpoint
+
+    single, _ = checkpoint.build_model("scratch", "mini")
+    multi, _ = checkpoint.build_model("scratch", "mini", target_slots=9)
+    n_single, n_multi = (sum(p.numel() for p in m.parameters()) for m in (single, multi))
+    assert n_single < n_multi < 1.01 * n_single

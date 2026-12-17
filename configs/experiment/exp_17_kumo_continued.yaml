@@ -1,0 +1,9 @@
+# @package _global_
+# Kumo Tabular (small, official weights) continued on WOFOST exactly like our final model (exp_8): irrigation map + TSUM table, log-uniform
+# points, recipe finetune (2000 steps x 8 tables, lr 1e-5, warmup 10 %, cosine, weight decay 0.01); 3 seeds.
+defaults:
+  - override /model: kumo_small
+  - override /sampler: loguniform
+name: exp_17_kumo_continued/kumo_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

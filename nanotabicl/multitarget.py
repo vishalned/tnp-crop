@@ -2,9 +2,10 @@
 
 The vendored NanoTabICLv2 (`model.py`, unchanged) embeds ONE scalar label per context row and outputs one set of quantiles per query row.
 Here the label is a vector of `target_slots` values, any of them missing (NaN = not a target in this table): the label embeddings take
-[values (NaN -> 0), present mask] (2 x slots inputs) and the output head gives `target_slots` x `out_dim` quantiles. Everything else (cell
-embedding, column / row / ICL transformers) is NanoTabICLv2's own modules; `forward` mirrors `NanoTabICLv2.forward` with the two label
-embeddings and the head swapped.
+[values (NaN -> 0), present mask] (2 x slots inputs), and each slot's quantiles come from NanoTabICLv2's own output head (shared over the
+slots) applied to the query embedding plus a learned slot embedding, so the model has about the parameters of the single-target one (mini:
+3.1M). Everything else (cell embedding, column / row / ICL transformers, output norm and MLP) is NanoTabICLv2's own modules; `forward` mirrors
+`NanoTabICLv2.forward` with the two label embeddings swapped and the slot embedding added before the head.
 
 Use for self-supervised pretraining on all time steps of a hidden variable (`transforms.SelfSupervisedMultiTarget`). Given an ordinary
 [B, n_train] label (yield at evaluation), it is slot 0 with the other slots missing, and the output is slot 0's [B, n_test, out_dim]
@@ -15,7 +16,6 @@ import torch
 import torch.nn as nn
 
 from nanotabicl.checkpoint import NanoTabICL
-from nanotabicl.model import get_mlp
 
 
 class MultiTargetNanoTabICL(NanoTabICL):
@@ -29,7 +29,7 @@ class MultiTargetNanoTabICL(NanoTabICL):
         icl_dim = self.out_ln.normalized_shape[0]
         self.y_embed_in = nn.Linear(2 * target_slots, embed_dim)
         self.y_embed_icl = nn.Linear(2 * target_slots, icl_dim)
-        self.out_mlp = get_mlp(icl_dim, icl_dim * 2, target_slots * self.out_dim)
+        self.slot_embed = nn.Parameter(0.02 * torch.randn(target_slots, icl_dim))
 
     def label_features(self, y: torch.Tensor) -> torch.Tensor:
         """[B, n_train, slots] labels (NaN = missing) -> [B, n_train, 2 x slots] = [values with NaN -> 0, present mask]."""
@@ -63,5 +63,7 @@ class MultiTargetNanoTabICL(NanoTabICL):
         for block in self.icl_blocks[:-1]:
             emb = block(emb, kv_max_idx=n_train)
         emb = self.icl_blocks[-1](emb[:, n_train:], emb[:, :n_train])
-        out = self.out_mlp(self.out_ln(emb)).unflatten(-1, (self.target_slots, self.out_dim))  # [B, n_test, slots, out_dim]
-        return out[:, :, 0] if single else out
+        emb = self.out_ln(emb)
+        if single:
+            return self.out_mlp(emb + self.slot_embed[0])
+        return self.out_mlp(emb[:, :, None, :] + self.slot_embed)  # [B, n_test, slots, out_dim]

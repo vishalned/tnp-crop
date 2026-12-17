@@ -75,6 +75,9 @@ def autocast(device: str):
 def checkpoint_activations(model) -> None:
     """Activation checkpointing: every transformer block stores only its input in the forward pass and
     recomputes its internals in the backward pass. Gradients are unchanged."""
+    if hasattr(model, "checkpoint_activations"):  # a model with its own blocks (Kumo Tabular)
+        model.checkpoint_activations()
+        return
     for module in model.modules():
         if isinstance(module, TransformerBlock):
             module.forward = functools.partial(torch.utils.checkpoint.checkpoint, module.forward, use_reentrant=False)

@@ -1,0 +1,5 @@
+# @package model
+# NVIDIA Kumo Tabular, small regressor (28.47M parameters), official weights (nvidia/Kumo-Tabular v1.0.1; nanotabicl/kumo.py). Needs the
+# `kumo` extra (structured-data-models).
+init: kumo
+size: small

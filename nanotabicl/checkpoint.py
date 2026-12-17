@@ -140,7 +140,12 @@ def load_official(path: str) -> NanoTabICLv2:
 
 
 def make_model(model_config: dict):
-    """The model of a `model_config`: NanoTabICL, or the multi-target variant if the config has `target_slots` (nanotabicl/multitarget.py)."""
+    """The model of a `model_config`: NanoTabICL, the multi-target variant if the config has `target_slots` (nanotabicl/multitarget.py), or
+    Kumo Tabular if it has `kumo_size` (nanotabicl/kumo.py; the weights come from the checkpoint's state dict)."""
+    if model_config.get("kumo_size"):
+        from nanotabicl.kumo import KumoAdapter
+
+        return KumoAdapter(model_config["kumo_size"], pretrained=False)
     if model_config.get("target_slots"):
         from nanotabicl.multitarget import MultiTargetNanoTabICL
 
@@ -166,10 +171,15 @@ def build_model(init: str, size: str = "small", cache_dir: Optional[str] = None,
 
     - "official": the official TabICLv2 regression checkpoint (downloaded if needed);
     - "scratch": random init at `size` ("small" or "base" = the official dimensions); with `target_slots`, the multi-target model;
+    - "kumo": the official Kumo Tabular regressor of `size` (small = 28.47M parameters; nanotabicl/kumo.py);
     - a file path: an official checkpoint (has "config") or one of ours (has "model_config").
     """
     if init == "official":
         init = download_official(cache_dir=cache_dir)
+    if init == "kumo":
+        from nanotabicl.kumo import KumoAdapter
+
+        return KumoAdapter(size, pretrained=True), {"kumo_size": size, "max_classes": 0}
     if init == "scratch":
         config = dict(SIZES[size], **({"target_slots": target_slots} if target_slots else {}))
         return make_model(config), config

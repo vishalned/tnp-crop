@@ -30,10 +30,16 @@ def load_runs(path: str = RUNS_CSV) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
-def values(runs: pd.DataFrame, experiment: str, setting: str, seed="mean") -> pd.DataFrame:
+def _select(runs: pd.DataFrame, experiment: str, setting) -> pd.DataFrame:
+    """Rows of one run; `setting` may be a list of settings, pooled as one run (e.g. the three column orders of exp_16)."""
+    settings = [setting] if isinstance(setting, str) else list(setting)
+    return runs[(runs.experiment == experiment) & runs.setting.isin(settings)]
+
+
+def values(runs: pd.DataFrame, experiment: str, setting, seed="mean") -> pd.DataFrame:
     """Per country nrmse, anomaly_r and n_region_years of one run: its mean over the pretraining seeds (seed="mean") or one seed.
-    The default TabICL has no seed (one deterministic run) and is always taken whole."""
-    d = runs[(runs.experiment == experiment) & (runs.setting == setting)]
+    The default TabICL has no seed (one deterministic run) and is always taken whole. A list of settings is pooled (their mean)."""
+    d = _select(runs, experiment, setting)
     if seed != "mean" and d.seed.notna().any():
         d = d[d.seed == float(seed)]
     if d.empty:
@@ -44,15 +50,61 @@ def values(runs: pd.DataFrame, experiment: str, setting: str, seed="mean") -> pd
     return out
 
 
-def seed_std(runs: pd.DataFrame, experiment: str, setting: str):
+def seed_std(runs: pd.DataFrame, experiment: str, setting):
     """Standard deviation over the pretraining seeds (sample std, ddof=1): per country, and of the mean over the countries (the mean of each seed's
-    country values first, then the std over the seeds). None for a run without seeds (the default TabICL) or with one seed."""
-    d = runs[(runs.experiment == experiment) & (runs.setting == setting)]
-    if d.seed.nunique() < 2:
+    country values first, then the std over the seeds). None for a run without seeds (the default TabICL) or with one seed. For a list of
+    settings, over every (setting, seed) of the pool."""
+    d = _select(runs, experiment, setting).assign(seed=lambda t: t.seed.fillna(-1))
+    keys = ["setting", "seed"]
+    if len(d.groupby(keys)) < 2:
         return None
-    per_country = d.groupby("country")[list(METRICS)].std(ddof=1)
-    of_mean = d.groupby("seed")[list(METRICS)].mean().std(ddof=1)
+    per_country = d.groupby(["country", *keys])[list(METRICS)].mean().groupby("country").std(ddof=1)
+    of_mean = d.groupby(keys)[list(METRICS)].mean().std(ddof=1)
     return per_country, of_mean
+
+
+def draw_simple(entries: list, path: str, title: str, metrics=("nrmse", "r2", "temporal_r"), figsize=None, title_size=None) -> pd.DataFrame:
+    """A plain bar plot: one panel per metric, one bar per run = its mean over the countries (+- the std over its seeds, if any), the value
+    printed on the bar. entries as for `draw`. Returns the means (and seed stds)."""
+    countries = sorted(entries[0]["values"].index)
+    for e in entries:
+        if sorted(e["values"].index) != countries:
+            raise ValueError(f"{e['label']}: countries {sorted(e['values'].index)} differ from {countries}")
+    rows = []
+    for e in entries:
+        row = {"run": e["label"], **{f"{m}_mean": e["values"].loc[countries, m].mean() for m in metrics}}
+        if e.get("std") is not None:
+            row.update({f"{m}_mean_seed_std": e["std"][1][m] for m in metrics})
+        rows.append(row)
+    summary = pd.DataFrame(rows).set_index("run")
+
+    plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
+    n = len(entries)
+    fig, axes = plt.subplots(1, len(metrics), figsize=figsize or (3.2 * len(metrics) + 1.5, 2.6 + 0.28 * n), squeeze=False)
+    y = np.arange(n)[::-1]
+    for ax, metric in zip(axes[0], metrics):
+        vals = summary[f"{metric}_mean"].to_numpy()
+        errs = summary.get(f"{metric}_mean_seed_std", pd.Series(np.nan, index=summary.index)).to_numpy()
+        ax.barh(y, vals, color=[e["color"] for e in entries], height=0.7)
+        ax.errorbar(vals, y, xerr=np.nan_to_num(errs), fmt="none", ecolor="#333333", elinewidth=0.8, capsize=2)
+        span = np.nanmax(np.abs(vals)) or 1
+        for yy, v, er in zip(y, vals, np.nan_to_num(errs)):
+            ax.text(v + np.sign(v or 1) * (er + 0.02 * span), yy, f"{v:.3f}", va="center", ha="left" if v >= 0 else "right", fontsize=8)
+        ax.axvline(0, color="k", lw=0.6)
+        ax.set_title(METRICS[metric][0], fontsize=10)
+        ax.set_yticks(y, [e["label"] for e in entries] if ax is axes[0][0] else [""] * n)
+        ax.grid(axis="x", color="#e5e5e5", lw=0.6)
+        ax.set_axisbelow(True)
+        lo, hi = min(0, np.nanmin(vals - np.nan_to_num(errs))), max(0, np.nanmax(vals + np.nan_to_num(errs)))
+        ax.set_xlim(lo - 0.25 * (hi - lo) * (lo < 0), hi + 0.25 * (hi - lo))
+    fig.suptitle(title, **({"fontsize": title_size} if title_size else {}))
+    fig.text(0.5, 0.005, f"Mean over {len(countries)} countries ({', '.join(countries)}); error bars: std over pretraining seeds.",
+             ha="center", fontsize=7, color="#555555")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return summary
 
 
 def draw(entries: list, path: str, title: str, weighted: bool = False, figsize=(16, 7.8), title_size=None,
