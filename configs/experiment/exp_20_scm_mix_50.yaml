@@ -1,0 +1,9 @@
+# @package _global_
+# SCM mixing on the final setup: exp_8 (irrigation map + TSUM table, log-uniform points), and in 50 % of the steps a batch of SCM (prior) tables
+# with shapes drawn from the same sampler (3 seeds). Tested on EU maize, new regions (US SN ZA) and wheat (exp_20 README).
+defaults:
+  - override /sampler: loguniform
+  - override /source: mix_matched
+name: exp_20_scm_mix_50/mix_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

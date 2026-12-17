@@ -13,7 +13,8 @@
 # Results: training /projects/prjs1788/tnp-crop/nanotabicl/<name>/, benchmark /projects/prjs1788/tnp-crop/cybench_output/<experiment folder>/. After it:
 # `uv run python -m analysis.collect_results` and `uv run python -m analysis.make_plots`.
 # Environment: SEEDS, OVERRIDES, AFTER=<jobid> (training waits for it), REF_FROM, REFERENCE, TRAIN_TIME (08:00:00), TRAIN_MEM (120G),
-#   SBATCH="echo sbatch" prints the commands (dry run), REPO (this repo).
+#   SBATCH="echo sbatch" prints the commands (dry run), REPO (this repo),
+#   SNAPSHOT (1: the jobs run a frozen copy of nanotabicl/ + configs/ in $ROOT/code_snapshots/; 0: the repo).
 
 set -euo pipefail
 EXPERIMENT=${1:?experiment name (a file of configs/experiment/)}
@@ -39,6 +40,15 @@ print(c.name, c.source.prior_fraction, c.source.num_workers)
 PY
 }
 
+# Frozen copy of the code for the training and benchmark jobs (they start later, when the repo may have changed): training runs from it
+# (run_gpu.sh CODE=), the benchmark imports nanotabicl from it (PYTHONPATH comes before the editable install). SNAPSHOT=0: use the repo.
+CODE=$REPO; PYPATH=
+if [ "${SNAPSHOT:-1}" = 1 ] && [ "$SBATCH" = sbatch ]; then
+    CODE=$ROOT/code_snapshots/${EXPERIMENT}_$(date +%Y%m%d_%H%M%S); mkdir -p "$CODE"
+    cp -r "$REPO/nanotabicl" "$REPO/configs" "$CODE/"; find "$CODE" -name __pycache__ -prune -exec rm -rf {} +
+    PYPATH=$CODE; echo "code snapshot: $CODE"
+fi
+
 eval_jobs=()
 for seed in $SEEDS; do
     read -r name fraction workers <<< "$(info $seed)"
@@ -47,10 +57,10 @@ for seed in $SEEDS; do
     if [ "$(echo "$fraction > 0" | bc)" = 1 ]; then cpus=16; else cpus=8; fi   # prior tables are generated on the CPU
     train=$($SBATCH --parsable --time=$TRAIN_TIME --mem=$TRAIN_MEM --cpus-per-task=$cpus ${AFTER:+--dependency=afterok:$AFTER} \
         --job-name="$exp-$tag" --output="$LOGS/train_${tag}_%j.out" --error="$LOGS/train_${tag}_%j.err" \
-        --export="ALL,REPO=$REPO,EXPERIMENT=$EXPERIMENT,SEED=$seed,OVERRIDES=$OVERRIDES" $REPO/scripts/slurm/run_gpu.sh)
+        --export="ALL,REPO=$REPO,CODE=$CODE,EXPERIMENT=$EXPERIMENT,SEED=$seed,OVERRIDES=$OVERRIDES" $REPO/scripts/slurm/run_gpu.sh)
     bench=$(cd "$BENCH" && $SBATCH --parsable --dependency=afterok:$train --job-name="$exp-cyb-$tag" \
         --output="$LOGS/cybench_${tag}_%j.out" --error="$LOGS/cybench_${tag}_%j.err" \
-        --export="ALL,NAME=$exp,TAG=$tag" cybench/runs/tabicl_wofost/run_europe.sh "model.checkpoint=$ROOT/nanotabicl/$name/last.pt")
+        --export="ALL,NAME=$exp,TAG=$tag,PYTHONPATH=$PYPATH" cybench/runs/tabicl_wofost/run_europe.sh "model.checkpoint=$ROOT/nanotabicl/$name/last.pt")
     echo "train $name: $train -> benchmark $bench"
     eval_jobs+=("$bench")
 done
