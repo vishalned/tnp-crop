@@ -13,7 +13,10 @@
 #   CKPT_EXP / CKPT_TAG (checkpoints $ROOT/nanotabicl/$CKPT_EXP/${CKPT_TAG}_seed$s/last.pt; default exp_8_irrigation_map_tsum / wofost),
 #   OUT_TAG (benchmark tag prefix of the trained model; default $CKPT_TAG), SKIP_DEFAULT=1 (no default TabICL run), SKIP_TRAINED=1,
 #   HORIZON (eos), ORDER_SEED (TNP_GROUP_ORDER_SEED: feature groups in a random order; adds _order$ORDER_SEED to the tags, before _seed).
-#   AFTER=<jobid[:jobid...]> (the jobs wait for these, e.g. the training runs).
+#   AFTER=<jobid[:jobid...]> (the jobs wait for these, e.g. the training runs). MEM (host memory per job, e.g. 120G: the US walk-forward
+#   falls back to CPU and needs more than run_europe.sh's 64G). CKPT=<checkpoint> (one run of that checkpoint instead of the seeds, tag
+#   $OUT_TAG$SUFFIX, e.g. CKPT=kumo OUT_TAG=kumo_zeroshot). EXTRA_PYTHONPATH (after the snapshot, e.g. /projects/prjs1788/tnp-crop/sdm_pkg:
+#   the Kumo package, which the CY-Bench venv does not have).
 #   The horizon is not part of the setting name: use one NAME per horizon.
 
 set -euo pipefail
@@ -42,13 +45,15 @@ SNAP=$ROOT/code_snapshots/${NAME}_$(date +%Y%m%d_%H%M%S)
 jobs=()
 run() {  # run <tag> <model> <overrides...>
     local tag=$1 model=$2; shift 2
-    j=$(cd "$BENCH" && $SBATCH --parsable ${AFTER:+--dependency=afterok:$AFTER} --time=$TIME --job-name="$NAME-$tag" --output="$LOGS/cybench_${tag}_%j.out" --error="$LOGS/cybench_${tag}_%j.err" \
-        --export="ALL,NAME=$NAME,TAG=$tag,MODEL=$model,CROP=$CROP,COUNTRIES=$COUNTRIES,HORIZON=$HORIZON,TNP_GROUP_ORDER_SEED=$ORDER_SEED,PYTHONPATH=$SNAP" \
+    j=$(cd "$BENCH" && $SBATCH --parsable ${AFTER:+--dependency=afterok:$AFTER} ${MEM:+--mem=$MEM} --time=$TIME --job-name="$NAME-$tag" --output="$LOGS/cybench_${tag}_%j.out" --error="$LOGS/cybench_${tag}_%j.err" \
+        --export="ALL,NAME=$NAME,TAG=$tag,MODEL=$model,CROP=$CROP,COUNTRIES=$COUNTRIES,HORIZON=$HORIZON,TNP_GROUP_ORDER_SEED=$ORDER_SEED,PYTHONPATH=$SNAP${EXTRA_PYTHONPATH:+:$EXTRA_PYTHONPATH}" \
         cybench/runs/tabicl_wofost/run_europe.sh "$@")
     echo "$tag: $j"; jobs+=("$j")
 }
 [ "${SKIP_DEFAULT:-0}" = 1 ] || run tabicl_default_single$SUFFIX tabicl model.n_estimators=1
-if [ "${SKIP_TRAINED:-0}" != 1 ]; then
+if [ -n "${CKPT:-}" ]; then
+    run ${OUT_TAG}${SUFFIX} tabicl_wofost "model.checkpoint=$CKPT"
+elif [ "${SKIP_TRAINED:-0}" != 1 ]; then
     for s in $SEEDS; do
         run ${OUT_TAG}${SUFFIX}_seed$s tabicl_wofost "model.checkpoint=$ROOT/nanotabicl/$CKPT_EXP/${CKPT_TAG}_seed$s/last.pt"
     done

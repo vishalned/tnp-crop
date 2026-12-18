@@ -1,0 +1,4 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+TabICL default,0.2173,-0.0834,0.458,,,
+Our model (trained at eos),0.2259,-0.1651,0.401,0.001,0.0171,0.0061
+Random-horizon model,0.2215,-0.1138,0.4951,0.0008,0.0128,0.0217

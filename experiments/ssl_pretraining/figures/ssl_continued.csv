@@ -1,0 +1,4 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+TabICL default,0.2142,-0.0748,0.6086,,,
+Our model (yield target),0.2004,0.0786,0.7015,0.0014,0.0164,0.015
+SSL continued,0.2119,-0.0684,0.5105,0.0006,0.0089,0.0137

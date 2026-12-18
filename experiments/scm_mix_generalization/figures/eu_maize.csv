@@ -1,0 +1,5 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+TabICL default,0.2142,-0.0748,0.6086,,,
+Our model (0 % SCM),0.2004,0.0786,0.7015,0.0014,0.0164,0.015
+25 % SCM,0.2008,0.0632,0.7014,0.0001,0.0049,0.0102
+50 % SCM,0.202,0.052,0.6735,0.0011,0.0149,0.0045

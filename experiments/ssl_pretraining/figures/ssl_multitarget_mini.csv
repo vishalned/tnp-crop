@@ -1,0 +1,6 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+TabICL default,0.2142,-0.0748,0.6086,,,
+"Our model (continued, yield)",0.2004,0.0786,0.7015,0.0014,0.0164,0.015
+"Mini, WOFOST yield (exp_14)",0.2187,0.0064,0.5942,,,
+"Mini, SCM (exp_14)",0.227,-0.1588,0.4766,,,
+"Mini, multi-target SSL",0.2508,-0.3584,0.227,,,
