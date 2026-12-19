@@ -56,3 +56,18 @@ lpjml_bc:
   {label: "LPJmL, bias-corrected (process-based, CY-Bench)", experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#2ca02c"}
 wofost_uncalibrated:
   {label: "WOFOST, uncalibrated (our simulations)", experiment: wofost_baseline, setting: "wofost:raw_eu_grid_dense", color: "#d62728"}
+# Side experiments (exp_17 - exp_20; experiments/<id>/plots.yaml)
+kumo_zeroshot:
+  {label: "Kumo zero-shot", experiment: exp_17_kumo_continued, setting: "tabicl_wofost:kumo_zeroshot", color: "#b8a3d9"}
+kumo_continued:
+  {label: "Kumo continued", experiment: exp_17_kumo_continued, setting: "tabicl_wofost:kumo", color: "#6a3fb0"}
+ssl_continued:
+  {label: "SSL target, continued", experiment: exp_18_ssl_continued, setting: "tabicl_wofost:ssl", color: "#4daf4a"}
+ssl_multitarget_mini:
+  {label: "SSL multi-target mini, from scratch", experiment: exp_18_ssl_multitarget_mini, setting: "tabicl_wofost:ssl_mt", color: "#a6d96a"}
+horizon_mix:
+  {label: "Random horizon (eos / mid-season)", experiment: exp_19_horizon_mix, setting: "tabicl_wofost:hmix", color: "#e08a2c"}
+scm_mix_25:
+  {label: "+ 25 % SCM tables", experiment: exp_20_scm_mix_25, setting: "tabicl_wofost:mix", color: "#f4a582"}
+scm_mix_50:
+  {label: "+ 50 % SCM tables", experiment: exp_20_scm_mix_50, setting: "tabicl_wofost:mix", color: "#b3122e"}

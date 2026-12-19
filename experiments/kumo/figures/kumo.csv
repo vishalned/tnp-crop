@@ -1,0 +1,5 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+TabICL default,0.2142,-0.0748,0.6086,,,
+TabICLv2 continued (our model),0.2004,0.0786,0.7015,0.0014,0.0164,0.015
+Kumo zero-shot,0.1971,0.111,0.61,,,
+Kumo continued,0.1979,0.1225,0.5525,0.0009,0.0144,0.0197

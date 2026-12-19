@@ -1,0 +1,5 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+"Kumo zero-shot, original order",0.1971,0.111,0.61,,,
+"Kumo zero-shot, shuffled",0.1981,0.1012,0.568,0.0026,0.0254,0.0417
+"Kumo continued, original order",0.1979,0.1225,0.5525,0.0009,0.0144,0.0197
+"Kumo continued, shuffled",0.1992,0.0938,0.5811,0.0056,0.0567,0.0479
