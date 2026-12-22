@@ -181,6 +181,71 @@ Results (`figures/agro_scm_vs_wofost.png`; CY-Bench walk-forward, single pass; m
 Section 3 offers an explanation: in the SCM, yields vary too little across years and countries. The two proposed
 changes below are the obvious next experiment.
 
+## 7. Variance structure: year-to-year vs between locations, and one shared weather response
+
+Script: `experiments/agro_prior/variance_structure.py`, run with `scripts/slurm/run_agro_variance.sh` (11 min on rome).
+Outputs: `report/variance_structure.{csv,md,png}`. No training.
+
+**Tables.**
+- SCM v1: one table per country × replicate (3 replicates). Its median is taken over countries after averaging the replicates.
+- WOFOST: the exp_8 training table (irrigation map + TSUM) and the rain-fed omfix table, one table per country, jitter 0 only. That
+  matches the SCM's one season per location-year.
+- CY-Bench EU maize: one table per country, with admin regions as units. The features come from the benchmark's own
+  `DataFactory`, with its quality-filtered yields. DK, HR and SE drop out because they have no unit with ≥ 8 years.
+
+All tables use harvest years 2005-2020, locations with ≥ 8 years, and matured/harvested seasons that have a yield.
+
+**Metrics.**
+1. **Variance ratio:** within / between.
+   - within = the mean over locations of the year-to-year variance of the location's yield;
+   - between = the variance over locations of the location mean yields.
+2. **Ridge R²:** a ridge regression of yield anomalies (yield − location mean) on the weather features, also demeaned per location,
+   pooled over all locations of the table.
+   - Weather features: the 108 CY-Bench meteo features (tmin, tmax, tavg, prec, rad, et0, cwb, gdd and their cumulative versions per
+     block). fpar and soil moisture are left out.
+   - Scoring: R² on held-out years, 5 folds grouped by year.
+   - Penalty: chosen by an inner CV that is also grouped by year. RidgeCV's row-wise leave-one-out leaks the year, because all
+     locations of a year share its weather.
+
+   "Detrended" = a per-location linear trend in place of the mean.
+
+**Results** (median over countries; within/between in (t/ha)²; CY-Bench yields are fresh weight, the simulations dry matter):
+
+| Source | Ratio within / between | Ratio, detrended | Ridge R² | Ridge R², detrended | Within var | Between var |
+|---|---|---|---|---|---|---|
+| Agronomic SCM v1 | **0.34** | 0.31 | **0.25** | 0.24 | 0.97 | 3.18 |
+| WOFOST, exp_8 table (irrigation map + TSUM) | 0.62 | 0.59 | 0.39 | 0.28 | 3.58 | 6.32 |
+| WOFOST, rain-fed | 1.42 | 1.42 | 0.45 | 0.36 | 5.04 | 2.74 |
+| CY-Bench (admin regions) | 3.75 | 3.19 | -0.01 | 0.10 | 2.21 | 0.70 |
+
+**Expectation 1: the SCM's ratio is far smaller than WOFOST's. Confirmed, most strongly against rain-fed WOFOST.**
+- **Against rain-fed WOFOST:** the SCM is lower in all 20 countries. The median is 0.34 vs 1.42, i.e. 4x smaller.
+- **Against the exp_8 table:** the median is about half (0.34 vs 0.62), and the SCM is lower in 13 of 19 countries. The exceptions are
+  the irrigated south and south-east (BG, RO, IT, EL, HR, FR), where irrigation already flattens WOFOST's year-to-year variation
+  (exp_8 ratio 0.06-0.37).
+- **Why:** in the SCM, locations differ through their hidden parameters much more than years differ through weather. Its within-location
+  variance (0.97) is a quarter of WOFOST's, while its between-location variance stays large.
+- **CY-Bench is the other way round** (3.75): real regions differ little from each other compared with how much they vary year to year.
+  Admin-region averaging lowers the between-region variance, so its ratio is an upper bound for points. Even so, both simulators,
+  and the SCM most, have far too little year-to-year variation relative to their spatial spread. This agrees with section 3 (SCM
+  national CV about half of CY-Bench's).
+
+**Expectation 2: one shared weather response explains the SCM clearly less well than WOFOST. Confirmed in the median, not
+everywhere.**
+- **Median R²:** 0.25 for the SCM vs 0.39 (exp_8 table) and 0.45 (rain-fed).
+- **Against the exp_8 table:** the SCM is lower in 13 of 19 countries, most clearly in central Europe (AT, CZ, DE, HU, FR, NL, SK). It is
+  higher in BG, RO, IT, PT, SI and LT. Replicates of the same country differ by up to 0.27 (HR), so single countries are noisy.
+- **Reading:** the SCM's anomalies depend more on location-specific hidden parameters, so a pooled response fits them less well; and
+  much of its little year-to-year variation is not a linear weather signal.
+- **Detrended,** the gap narrows (0.24 vs 0.28).
+- **CY-Bench:** a linear pooled weather response explains almost none of the real anomalies (R² about 0). So neither simulator's
+  "weather explains the anomaly" share is realistic. That is not a target to match, but it limits how much a linear weather signal can
+  transfer.
+
+**Data issue found:** 53 SCM locations (2,544 seasons, 0.44 % of v1) have missing soil `awc`. The SCM gives them NaN biomass and
+yield but marks them `harvested`. Training is not affected, because `crop_tables.py` drops non-finite targets. They are left out here
+too. The SCM generator should mark them not harvested, or fill the soil value.
+
 ## Proposed next changes (not done; need your decision)
 
 1. **Per-year management/yield-gap factor:** g_year ~ LogNormal(0, σ) per table and year, shared by the table's
