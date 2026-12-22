@@ -13,8 +13,8 @@ cd /gpfs/home2/vnedungadi/tnp-crop
 echo "started $(date)"
 for e in exp_23_scm_v3_clean exp_23_scm_v3_noise exp_23_wofost_noise; do echo "== $e"; cat /projects/prjs1788/tnp-crop/cybench_output/$e/summary.txt || true; done
 uv run python -m analysis.collect_results
-uv run python -m experiments.agro_prior.results_v3 > experiments/agro_prior/report_v3/results_tables.md
-R=experiments/agro_prior/RESULTS_v3.md
+uv run python -m experiments.agro_prior.results_v3 > experiments/agro_prior/exp_23_scm_v3/results_tables.md
+R=experiments/agro_prior/exp_23_scm_v3/RESULTS_v3.md
 {
   echo "# SCM prior v3: pretraining results (exp_23)"
   echo
@@ -23,10 +23,10 @@ R=experiments/agro_prior/RESULTS_v3.md
   echo "Runs: 3 seeds each, exp_8 recipe (log-uniform points, official TabICLv2 init), CY-Bench EU maize benchmark. exp_8 clean reused."
   echo "Tables: \`experiments/agro_prior/results_v3.py\` on results/runs.csv. CY-Bench inside the prior's 5-95 % for the median ratio and R²: yes (no flag)."
   echo
-  echo "## Results"; echo; cat experiments/agro_prior/report_v3/results_tables.md; echo
-  echo "## Coverage of the v3 prior (no training)"; echo; echo "![coverage](report_v3/prior_coverage.png)"; echo; cat experiments/agro_prior/report_v3/prior_coverage.md; echo
+  echo "## Results"; echo; cat experiments/agro_prior/exp_23_scm_v3/results_tables.md; echo
+  echo "## Coverage of the v3 prior (no training)"; echo; echo "![coverage](coverage/prior_coverage.png)"; echo; cat experiments/agro_prior/exp_23_scm_v3/coverage/prior_coverage.md; echo
   echo "## Distribution gap, v3 table vs CY-Bench (\`nanotabicl.distribution_gap\`; 'WOFOST' in the log = the v3 table)"; echo
-  echo "Figures: report_v3/distribution_gap/. Per comparison: yield mean/sd, median |mean shift| (CY-Bench sd), median shape gap."; echo
+  echo "Figures: distribution_gap/. Per comparison: yield mean/sd, median |mean shift| (CY-Bench sd), median shape gap."; echo
   echo '```'; grep "vs CY-Bench" slurm_logs/distribution-gap30793180.out; echo '```'
 } > $R
 git add configs/experiment/exp_23_*.yaml configs/paths configs/transform/yield_noise.yaml nanotabicl/transforms.py nanotabicl/distribution_gap.py \

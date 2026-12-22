@@ -77,7 +77,7 @@ Countries (18): AT BE BG CZ DE DK EL ES FR HR HU IT LT NL PL RO SE SK
 
 ## Coverage of the v3 prior (no training)
 
-![coverage](report_v3/prior_coverage.png)
+![coverage](coverage/prior_coverage.png)
 
 1520 prior tables (regional worlds, /projects/prjs1788/tnp-crop/scm_agro_v3/scm_maize_daily.parquet). Quantiles over the tables:
 
@@ -121,7 +121,7 @@ Single countries outside 5-95 % (CY-Bench raw / detrended, WOFOST own size):
 
 ## Distribution gap, v3 table vs CY-Bench (`nanotabicl.distribution_gap`; 'WOFOST' in the log = the v3 table)
 
-Figures: report_v3/distribution_gap/. Per comparison: yield mean/sd, median |mean shift| (CY-Bench sd), median shape gap.
+Figures: distribution_gap/. Per comparison: yield mean/sd, median |mean shift| (CY-Bench sd), median shape gap.
 
 ```
 WOFOST all vs CY-Bench AT: yield mean 8.28 vs 9.67 t/ha, std 2.65 vs 1.59; median |mean shift| 0.90 std, median shape gap 0.17

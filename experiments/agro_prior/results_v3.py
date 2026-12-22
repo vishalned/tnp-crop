@@ -4,7 +4,7 @@ Per run and seed: the mean over the European maize countries of NRMSE, spatial r
 per-country metrics); then mean +/- sd over seeds. Per-country NRMSE: mean over seeds. Paired effects: the difference of the two
 runs' country-mean NRMSE per seed (seeds are independent runs, so the sd over the 3 seed differences is the seed noise).
 
-    uv run python -m experiments.agro_prior.results_v3 > experiments/agro_prior/report_v3/results_tables.md
+    uv run python -m experiments.agro_prior.results_v3 > experiments/agro_prior/exp_23_scm_v3/results_tables.md
 """
 
 import numpy as np
