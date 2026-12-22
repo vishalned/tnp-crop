@@ -32,4 +32,4 @@
 - **For TabICLv2 the same recipe gives the gain** (0.214 to 0.200). So the benefit of the exact exp_8 recipe is specific to the model,
   or the recipe would need tuning for Kumo; lr 1e-5 was taken from TabICLv2 unchanged.
 
-Figure: `figures/kumo.png`. Order sensitivity of Kumo: `experiments/modality_order`.
+Figure: `figures/kumo.png`. Order sensitivity of Kumo: `experiments/robustness_and_ablations/modality_order`.

@@ -2,6 +2,9 @@
 
     uv run python -m analysis.make_plots [experiment ...]        # experiments/<id>/plots.yaml -> experiments/<id>/figures/
 
+An experiment folder may also sit one level down in a group folder (experiments/<group>/<id>/, e.g. robustness_and_ablations/kumo); a
+name on the command line selects a folder by its path, its own name or its group's name.
+
 A plots.yaml is a list of plots: {file, title, style (optional: simple = one bar per run, the mean over the countries, one panel per
 metric; default: per-country bars), seed (mean | 0 | ...), metrics (optional: two or more of nrmse, anomaly_r, r2, temporal_r, spatial_r), weighted (optional), errorbars (optional: +-1 std over the seeds; needs seed: mean), ylim (optional: {metric: [lo, hi]}), figsize (optional), title_size (optional),
 runs: [name | {use: name, label: ...} | {label, experiment, setting (or a list of settings, pooled), color}]}. Names are in analysis/runs.yaml. Next to each figure a CSV with the
@@ -18,12 +21,25 @@ from analysis.bars import draw, draw_simple, load_runs, seed_std, values
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def experiment_folders():
+    """Folders under experiments/ with a plots.yaml: experiments/<id>/ or one level down, experiments/<group>/<id>/."""
+    found = []
+    for top in sorted(os.listdir(f"{ROOT}/experiments")):
+        base = f"{ROOT}/experiments/{top}"
+        if not os.path.isdir(base):
+            continue
+        if os.path.exists(f"{base}/plots.yaml"):
+            found.append(top)
+        found += [f"{top}/{sub}" for sub in sorted(os.listdir(base)) if os.path.exists(f"{base}/{sub}/plots.yaml")]
+    return found
+
+
 def main(only=()):
     named = yaml.safe_load(open(f"{ROOT}/analysis/runs.yaml"))
     runs = load_runs()
-    for path in sorted(os.listdir(f"{ROOT}/experiments")):
+    for path in experiment_folders():
         spec = f"{ROOT}/experiments/{path}/plots.yaml"
-        if not os.path.exists(spec) or (only and path not in only):
+        if only and not set(only) & {path, *path.split("/")}:
             continue
         for plot in yaml.safe_load(open(spec)):
             entries = []
