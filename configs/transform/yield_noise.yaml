@@ -1,0 +1,5 @@
+# Independent noise on the yields of every training table (nanotabicl/transforms.py YieldNoise): 25 % of tables noise-free, else
+# sigma = lam * sd(y in the table), lam ~ logU(0.02, 2.0) per table. Use: +transform@transforms.yield_noise=yield_noise
+_target_: nanotabicl.transforms.YieldNoise
+lam_range: [0.02, 2.0]
+p_clean: 0.25

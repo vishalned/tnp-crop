@@ -1,0 +1,8 @@
+# @package _global_
+# SCM prior v3 (regional worlds with their own structure, src/data_pipeline/scm/regional_worlds.py --version v3): continued pretraining on the
+# v3 table, the exp_21 / exp_8 recipe (log-uniform points, official TabICL init); regions = <country>#<world>. No yield noise.
+defaults:
+  - override /sampler: loguniform
+name: exp_23_scm_v3_clean/scm_seed${seed}
+data:
+  table: ${paths.tables.agro_scm_v3}

@@ -73,3 +73,9 @@ scm_mix_50:
   {label: "+ 50 % SCM tables", experiment: exp_20_scm_mix_50, setting: "tabicl_wofost:mix", color: "#b3122e"}
 agro_scm:
   {label: "Agronomic SCM prior (v1)", experiment: exp_21_agro_scm, setting: "tabicl_wofost:scm", color: "#e08a2c"}
+agro_scm_v3_clean:
+  {label: "Agronomic SCM prior v3", experiment: exp_23_scm_v3_clean, setting: "tabicl_wofost:scm", color: "#c46a10"}
+agro_scm_v3_noise:
+  {label: "Agronomic SCM prior v3 + yield noise", experiment: exp_23_scm_v3_noise, setting: "tabicl_wofost:scm", color: "#f2b56b"}
+wofost_noise:
+  {label: "WOFOST (exp_8) + yield noise", experiment: exp_23_wofost_noise, setting: "tabicl_wofost:wofost", color: "#7fb2ea"}

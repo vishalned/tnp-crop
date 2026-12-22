@@ -650,7 +650,7 @@ def _rows(s: pd.DataFrame, res: dict, worlds: pd.DataFrame, locations: pd.DataFr
         "maturity_date": [(e or d).isoformat() for e, d in zip(end_date, sow)],
         "season_length_days": [(e - d).days if e else -1 for e, d in zip(end_date, sow)],
         "reached_maturity": res["reached_maturity"],
-        "harvested": res["harvested"],
+        "harvested": res["harvested"] & np.isfinite(res["yield"]),  # e.g. locations without soil awc: NaN yield, not harvested
         "end_reason": END_REASONS[res["end_reason"]],
         "window_start": [d.isoformat() for d in s["window_start"]],
         "window_end": [d.isoformat() for d in s["window_end"]],

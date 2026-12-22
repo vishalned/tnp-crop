@@ -1,0 +1,8 @@
+# @package _global_
+# exp_8 (WOFOST, irrigation map + TSUM, log-uniform points) + yield noise per training table (YieldNoise, as exp_23_scm_v3_noise).
+defaults:
+  - /transform@transforms.yield_noise: yield_noise
+  - override /sampler: loguniform
+name: exp_23_wofost_noise/wofost_seed${seed}
+data:
+  table: ${paths.tables.irrigation_map_tsum}

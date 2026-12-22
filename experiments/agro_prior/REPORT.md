@@ -246,6 +246,50 @@ everywhere.**
 yield but marks them `harvested`. Training is not affected, because `crop_tables.py` drops non-finite targets. They are left out here
 too. The SCM generator should mark them not harvested, or fill the soil value.
 
+## 8. Prior v2: regional worlds with their own structure (coverage check, no training)
+
+Generator `src/data_pipeline/scm/regional_worlds.py` (v1 simulator, new world sampling; `run_agro_scm.sh STEP=v2`). Each world
+(= training table `<country>#<world>`) draws hierarchy spread s ~ logU(0.02, 1) (36 physiology/management parameters:
+regional value + per-location deviation of at most s x range; soil, roots, sowing shift, irrigation draw, rho_loc and
+g_mgmt_spread stay per location), spatial scale k ~ logU-int(1, 30) (each row = mean of k nearest points of the country,
+daily series averaged before features), and a random subset of n_sites ~ logU-int(10, 60) groups. Yield noise is the
+training transform `YieldNoise` (25 % noise-free, else sigma = lam sd(y), lam ~ logU(0.02, 1.5)); the check applies the same
+draw. The 302 locations without weather, soil or awc are left out; seasons without a finite yield are no longer `harvested`.
+
+Run (job 30791732, 16 CPUs): 1,520 worlds in 19 countries (80 per country; LV and SE too small), 634,800 rows (v1: 582,384),
+4.75 M simulated point-seasons, 710 s, 8.7 GB at `/projects/prjs1788/tnp-crop/scm_agro_v2/`. Coverage: job 30791746 (21 min),
+`experiments/agro_prior/prior_coverage.py`, outputs `report/prior_coverage.{png,md}`, `_tables.csv`, `_refs.csv`.
+
+![prior coverage](report/prior_coverage.png)
+
+| over the 1,520 prior tables (with noise) | q5 | q50 | q95 |
+|---|---|---|---|
+| within / between ratio | 0.24 | 1.67 | 7.5 |
+| pooled-ridge R² | -0.18 | 0.29 | 0.66 |
+
+| reference | ratio median (prior pct) | outside 5-95 % | R² median (prior pct) | outside 5-95 % |
+|---|---|---|---|---|
+| CY-Bench admin, 16 countries | 3.75 (80) | 7 (CZ LT NL RO SK high; ES PT low) | -0.01 (16) | 3 (LT NL SK, low) |
+| CY-Bench detrended | 3.19 (75) | 5 | 0.10 (33) | 0 |
+| CY-Bench, 10 regions (55 draws) | 3.36 (77) | 18 | 0.00 (17) | 5 |
+| WOFOST exp_8, own size (19) | 0.62 (21) | 5 (BG FR EL IT ES, low) | 0.39 (63) | 1 (LT) |
+| WOFOST exp_8, CY-Bench size (80 draws) | 0.56 (19) | 25 | 0.34 (57) | 3 |
+
+- v1 sat at one point (ratio 0.34, R² 0.25); v2 spans 0.24-7.5 and -0.18-0.66, and CY-Bench's median lies inside, not at the centre.
+- What moves the ratio is k (median 0.62 at k = 1, 2.7 at k > 10; corr of log ratio with log k 0.50), not s (corr -0.10): the
+  differences between locations come mostly from the per-location soil, roots, irrigation and g_mgmt_spread, not the physiology.
+- Sample size: subsampling WOFOST to CY-Bench's unit counts lowers R² a little (median 0.39 -> 0.34) and widens its spread
+  (Lithuania, 7 units: -0.65); the ratio barely moves. The low-R² CY-Bench outliers are all small countries (8-10 units).
+
+Outside the prior's 5-95 % range, and the draw to widen (none narrowed):
+1. High ratio (CY-Bench CZ, LT, NL, RO, SK: 7.6-16): too little similarity between neighbouring units. Make rho_loc and
+   g_mgmt_spread follow s as well (and optionally m_awc / zr_max with a separate spread), so s -> 0 gives near-identical sites;
+   and/or widen k to logU-int(1, 60) where the country has the points.
+2. Low ratio (CY-Bench ES, PT; WOFOST BG FR EL IT ES: 0.06-0.2, irrigated/rain-fed mixes): widen u_irr from U(0.5, 1.5) to
+   U(0.2, 2.5), so some worlds mix fully irrigated and rain-fed sites.
+3. Low R² (CY-Bench LT, NL, SK at 1.5-3.4 pct): widen lam to logU(0.02, 3) (or let n_sites go down to 5 if training allows
+   smaller tables).
+
 ## Proposed next changes (not done; need your decision)
 
 1. **Per-year management/yield-gap factor:** g_year ~ LogNormal(0, σ) per table and year, shared by the table's

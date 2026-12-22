@@ -1,0 +1,8 @@
+# @package _global_
+# exp_23_scm_v3_clean + yield noise per training table (YieldNoise: 25 % noise-free, else sigma = lam sd(y), lam ~ logU(0.02, 2)).
+defaults:
+  - /transform@transforms.yield_noise: yield_noise
+  - override /sampler: loguniform
+name: exp_23_scm_v3_noise/scm_seed${seed}
+data:
+  table: ${paths.tables.agro_scm_v3}

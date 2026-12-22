@@ -3,6 +3,8 @@
 #   STEP=inputs  pack the ERA5-Land weather caches into one array + derive the 5-layer soils   -> $INPUTS
 #   STEP=smoke   300 random locations: the main run (3 jitters) + spin-up fill 0 / 1 (1 jitter), smoke_check vs WOFOST
 #   STEP=full    every location: $OUT/scm_maize_daily.parquet (GEN_ARGS: e.g. "--replicates 3 --jitters 1")
+#   STEP=v2      regional worlds (src/data_pipeline/scm/regional_worlds.py) -> $OUT (GEN_ARGS: e.g. "--worlds-per-country 80
+#                --max-sites 60 --workers 16"; give the job as many CPUs, sbatch --cpus-per-task=16)
 # Default paths: INPUTS=/projects/prjs1788/tnp-crop/scm_inputs, OUT=/projects/prjs1788/tnp-crop/scm_agro_v1
 
 #SBATCH --job-name=agro-scm
@@ -41,6 +43,9 @@ case "$STEP" in
     ;;
   full)
     uv run python -m src.data_pipeline.scm.prior_scm --inputs-dir "$INPUTS" --locations-csv "$LOCATIONS" --out-dir "$OUT" ${GEN_ARGS:-}
+    ;;
+  v2)
+    uv run python -m src.data_pipeline.scm.regional_worlds --inputs-dir "$INPUTS" --locations-csv "$LOCATIONS" --out-dir "$OUT" ${GEN_ARGS:-}
     ;;
   *) echo "unknown STEP $STEP"; exit 1 ;;
 esac

@@ -40,12 +40,15 @@ WOFOST_COUNTRIES = {  # locations CSV country name -> CY-Bench country code
 
 def load_wofost(path: str, horizon: str = "eos") -> pd.DataFrame:
     df = pd.read_parquet(path)
-    if "reached_maturity" in df:
+    if "harvested" in df:  # SCM tables, as in training (crop_tables.py)
+        df = df[df["harvested"].astype(bool) & np.isfinite(df["yield_t_per_ha"])].reset_index(drop=True)
+    elif "reached_maturity" in df:
         df = df[df["reached_maturity"].astype(bool)].reset_index(drop=True)
     x, names = cybench_features(df, horizon=horizon)
     out = pd.DataFrame(x, columns=names)
     out["yield"] = df["yield_t_per_ha"].to_numpy(float)
-    out["country"] = df["country"].map(WOFOST_COUNTRIES).fillna(df["country"]).to_numpy()
+    country = df["base_country"] if "base_country" in df else df["country"]  # SCM v2+: country = "<country>#<world>"
+    out["country"] = country.map(WOFOST_COUNTRIES).fillna(country).to_numpy()
     return out
 
 

@@ -14,7 +14,8 @@
 set -euo pipefail
 echo "Job started at:  $(date)"
 cd /home/vnedungadi/tnp-crop
-uv run python -m nanotabicl.distribution_gap --table /projects/prjs1788/tnp-crop/processed/wofost_maize_daily.parquet \
-    --cybench-data /projects/prjs1788/CropBench/data/cybench/cybench-data --countries DE FR BE \
-    --out docs/figures/distribution_gap
+# TABLE, COUNTRIES, OUT override the defaults (e.g. an SCM table: give the job more memory, sbatch --mem=200G)
+uv run python -m nanotabicl.distribution_gap --table ${TABLE:-/projects/prjs1788/tnp-crop/processed/wofost_maize_daily.parquet} \
+    --cybench-data /projects/prjs1788/CropBench/data/cybench/cybench-data --countries ${COUNTRIES:-DE FR BE} \
+    --out ${OUT:-docs/figures/distribution_gap}
 echo "Job finished at:  $(date)"

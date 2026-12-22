@@ -44,6 +44,36 @@ class ObservationNoise:
         return batch
 
 
+def yield_noise(y: np.ndarray, rng: np.random.Generator, lam_range=(0.02, 2.0), p_clean: float = 0.25) -> tuple:
+    """One table's yields with independent noise per row: with probability p_clean none, else sigma = lam * sd(y), lam ~
+    logU(lam_range). Returns (noisy y, lam; lam = 0 for a noise-free table). Shared by YieldNoise and the prior checks."""
+    if rng.random() < p_clean:
+        return y, 0.0
+    lam = float(np.exp(rng.uniform(np.log(lam_range[0]), np.log(lam_range[1]))))
+    return y + rng.normal(0.0, lam * float(np.std(y)), size=y.shape).astype(y.dtype), lam
+
+
+class YieldNoise:
+    """Independent noise on the yields of every training table (context and query rows): with probability p_clean a table is
+    noise-free, else sigma = lam * sd(y in the table), lam ~ logU(lam_range) per table (any signal-to-noise level; works on SCM and
+    WOFOST tables alike). The draws are returned as batch["yield_noise_lam"] [B]."""
+
+    def __init__(self, lam_range=(0.02, 2.0), p_clean: float = 0.25):
+        self.lam_range, self.p_clean = tuple(lam_range), p_clean
+
+    def bind(self, tables) -> None:
+        pass
+
+    def __call__(self, batch: dict, idx: np.ndarray, rng: np.random.Generator) -> dict:
+        y = batch["y"].numpy()  # a copy made by the sampler
+        lams = np.zeros(len(y))
+        for b in range(len(y)):
+            y[b], lams[b] = yield_noise(y[b], rng, self.lam_range, self.p_clean)
+        batch["y"] = torch.from_numpy(y)
+        batch["yield_noise_lam"] = torch.from_numpy(lams)
+        return batch
+
+
 class _HiddenVariable:
     """Self-supervised targets (exp_18): per batch, hide one dynamic variable from the inputs and make (some of) its columns the target. The
     variable's cumulative twin (`prec` <-> `cum_prec`, ...) is hidden as well, or the target could be read from it. Yields are not used."""
