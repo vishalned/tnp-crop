@@ -56,3 +56,5 @@ lpjml_bc:
   {label: "LPJmL, bias-corrected (process-based, CY-Bench)", experiment: cybench_dashboard, setting: "lpjml_bc:dashboard", color: "#2ca02c"}
 wofost_uncalibrated:
   {label: "WOFOST, uncalibrated (our simulations)", experiment: wofost_baseline, setting: "wofost:raw_eu_grid_dense", color: "#d62728"}
+agro_scm:
+  {label: "Agronomic SCM prior (v1)", experiment: exp_21_agro_scm, setting: "tabicl_wofost:scm", color: "#e08a2c"}

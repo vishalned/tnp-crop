@@ -74,7 +74,9 @@ class CropTables:
         self.sampler = sampler if sampler is not None else UniformPoints()
         self.transforms = list(transforms)
         df = pd.read_parquet(path) if path.endswith(".parquet") else pd.read_csv(path)
-        if "reached_maturity" in df:
+        if "harvested" in df:  # SCM tables: seasons ended by frost or the max duration after flowering keep their partial yield
+            df = df[df["harvested"].astype(bool)]
+        elif "reached_maturity" in df:
             df = df[df["reached_maturity"].astype(bool)]
         df = df[np.isfinite(df[config.target])]
         if config.countries:  # as if the table held only these countries (also for the feature normaliser)

@@ -1,0 +1,5 @@
+run,nrmse_mean,r2_mean,temporal_r_mean,nrmse_mean_seed_std,r2_mean_seed_std,temporal_r_mean_seed_std
+TabICL default,0.2142,-0.0748,0.6086,,,
+SCM control (log-uniform shapes),0.2155,-0.0898,0.5417,0.002,0.0254,0.0241
+Agronomic SCM prior (v1),0.2049,0.0236,0.6842,0.0032,0.0391,0.0158
+WOFOST (final model),0.2004,0.0786,0.7015,0.0014,0.0164,0.015

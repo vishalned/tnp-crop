@@ -1,0 +1,8 @@
+# @package _global_
+# Agronomic SCM prior (experiments/agro_prior/SPEC.md): continued pretraining on the SCM table instead of WOFOST, the same recipe as
+# exp_8 (the final WOFOST model: log-uniform points, official TabICL init); 3 replicates x 1 jitter, regions = <country>#<replicate>.
+defaults:
+  - override /sampler: loguniform
+name: exp_21_agro_scm/scm_seed${seed}
+data:
+  table: ${paths.tables.agro_scm}

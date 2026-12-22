@@ -1,0 +1,10 @@
+# exp_21: continued pretraining on the agronomic SCM prior (REPORT.md) vs the final WOFOST model (exp_8), same recipe, 3 seeds.
+- file: agro_scm_vs_wofost.png
+  title: "Agronomic SCM prior vs WOFOST pretraining (EU maize, eos)"
+  style: simple
+  metrics: [nrmse, r2, temporal_r]
+  runs:
+    - {use: tabicl_default}
+    - {use: scm_control_loguniform}
+    - {use: agro_scm}
+    - {use: irrigation_map_tsum, label: "WOFOST (final model)"}
