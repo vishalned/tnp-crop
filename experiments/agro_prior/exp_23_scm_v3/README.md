@@ -14,8 +14,8 @@ pretraining prior? Does yield noise added in training help either prior?
   are noise-free; on the others sigma = lam · sd(y), with lam ~ logU(0.02, 2).
 - **Training:** the exp_8 recipe (log-uniform points, official TabICLv2 init), seeds 0-2. Configs `configs/experiment/exp_23_scm_v3_clean.yaml`,
   `exp_23_scm_v3_noise.yaml` and `exp_23_wofost_noise.yaml`. The fourth cell, WOFOST without noise, reuses exp_8.
-- **Evaluation:** CY-Bench EU maize, 18 countries. Generalisation (maize US SN ZA, EU wheat) is in `GENERALIZATION_v3.md`
-  once job 30816926 has run.
+- **Evaluation:** CY-Bench EU maize, 18 countries. Generalisation (maize US SN ZA, EU wheat; inference only) in
+  [GENERALIZATION_v3.md](GENERALIZATION_v3.md).
 
 **Results** (EU maize, mean over countries, ± sd over seeds; full tables in [RESULTS_v3.md](RESULTS_v3.md)):
 
@@ -34,6 +34,9 @@ pretraining prior? Does yield noise added in training help either prior?
   spatial r, a similar anomaly r and a lower temporal r.
 - **Yield noise:** no measurable effect on NRMSE for either prior; anomaly r drops slightly for both.
 - **Spain is not fixed:** SCM v3 is better than WOFOST in Greece, worse in Spain and about the same in Italy.
+- **Generalisation** (NRMSE; maize US SN ZA / EU wheat): TabICL default is best (0.260 / 0.159), ahead of WOFOST + noise (0.268 / 0.160),
+  WOFOST (0.270 / 0.161), SCM v3 + noise (0.271 / 0.163) and SCM v3 (0.277 / 0.164). SCM v3's temporal r is clearly lower than WOFOST's
+  (maize 0.36 vs 0.51, wheat 0.22 vs 0.32). Noise changes NRMSE only within seed noise, but raises anomaly r on maize.
 - **Coverage:** CY-Bench's median within/between ratio and ridge R² lie inside the prior's 5-95 % range. Single countries remain
   outside, and WOFOST's irrigated countries are further outside than in v2.
 
@@ -42,7 +45,7 @@ pretraining prior? Does yield noise added in training help either prior?
 | File | Content |
 |---|---|
 | [RESULTS_v3.md](RESULTS_v3.md) | interpretation, all tables, effects with seed noise, coverage, distribution gap |
-| `GENERALIZATION_v3.md` | maize US SN ZA and EU wheat for the same checkpoints (written by job 30816926) |
+| [GENERALIZATION_v3.md](GENERALIZATION_v3.md) | maize US SN ZA and EU wheat for the same checkpoints: interpretation (`generalization_interpretation.md`) + tables (`experiments/agro_prior/generalization_v3.py`) |
 | [results_tables.md](results_tables.md) | the tables only (`experiments/agro_prior/results_v3.py` on `results/runs.csv`) |
 | `coverage/` | prior coverage check (`experiments/agro_prior/prior_coverage.py`): `prior_coverage.png`, `.md`, per-table and reference CSVs |
 | `distribution_gap/` | v3 table vs CY-Bench per feature (`nanotabicl.distribution_gap`; plots say "WOFOST" for the v3 table) |

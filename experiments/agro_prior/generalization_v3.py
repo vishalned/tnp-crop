@@ -8,6 +8,8 @@ error (seed noise only); |diff| < 2 se is called within seed noise.
     uv run python -m experiments.agro_prior.generalization_v3 > experiments/agro_prior/exp_23_scm_v3/GENERALIZATION_v3.md
 """
 
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -49,6 +51,9 @@ def main():
     print("run as exp_23_new_regions / exp_23_wheat. Tables: `experiments/agro_prior/generalization_v3.py` on results/runs.csv.")
     print("± = sd over 3 pretraining seeds (TabICL default: deterministic, 1 run). se = standard error of the difference of the seed means")
     print("(seed noise only, not countries or years); |diff| < 2 se is marked *within seed noise*.\n")
+    interp = "experiments/agro_prior/exp_23_scm_v3/generalization_interpretation.md"  # hand-written, kept when the tables are rebuilt
+    if os.path.exists(interp):
+        print(open(interp).read())
     for task, exps in TASKS.items():
         runs, countries = task_runs(r, exps)
         print(f"## {task}\n\nCountries ({len(countries)}): {' '.join(countries)}\n")
